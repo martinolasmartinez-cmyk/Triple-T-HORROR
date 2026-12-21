@@ -3,31 +3,31 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TUNG TUNG HORROR HOUSE</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tung Tung Tung Sahur - Horror House</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#000;color:white;font-family:Arial}
+body{margin:0;overflow:hidden;background:#050505;color:white;font-family:Arial}
 canvas{display:block}
-.screen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;background:radial-gradient(#393025,#080706 80%)}
-h1{color:#d00000;text-shadow:0 0 25px red;font-size:clamp(30px,5vw,60px)}
-button{background:#850000;color:white;border:1px solid red;padding:13px 28px;font-size:17px;margin:8px;cursor:pointer}
+.screen{position:fixed;inset:0;z-index:10;background:radial-gradient(#38251c,#050505);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center}
+h1{color:#d00000;text-shadow:0 0 25px red;font-size:clamp(28px,5vw,55px)}
+button{padding:13px 28px;background:#850000;color:white;border:1px solid red;font-size:17px;cursor:pointer;margin:8px}
 button:hover{background:#c00000}
-.settings{background:#171717;border:1px solid #555;padding:15px;margin:12px}
-input{accent-color:red;width:220px}
-#hud{display:none;position:fixed;inset:0;z-index:5;pointer-events:none}
-#crosshair{position:absolute;left:50%;top:50%;width:5px;height:5px;background:white;border-radius:50%}
-#info{position:absolute;bottom:15px;left:15px;font-size:13px}
-#keysHud{position:absolute;top:15px;left:15px;background:#000a;padding:12px;border:1px solid #987044;font-size:18px}
-#message{position:absolute;top:22%;width:100%;text-align:center;color:#ffe0a0;font-size:24px;text-shadow:0 0 12px orange;opacity:0;transition:opacity .3s}
-#pauseMenu{display:none;position:fixed;inset:0;z-index:25;background:#000e;align-items:center;justify-content:center;flex-direction:column}
-#scare{display:none;position:fixed;inset:0;z-index:40;align-items:center;justify-content:center;flex-direction:column;background:#080000;overflow:hidden}
-#scareFace{position:relative;width:min(78vw,520px);height:min(78vw,520px);border-radius:45%;background:radial-gradient(#b77a42,#130803);border:13px solid #100704;box-shadow:0 0 100px 35px #a00000;animation:faceMove .12s infinite alternate}
-.eye{position:absolute;top:31%;width:23%;height:17%;background:#050000;border-radius:50%;box-shadow:0 0 35px red}
+.panel{background:#151515;padding:15px;border:1px solid #665044;margin:10px}
+input{accent-color:red;width:200px}
+#hud{display:none;position:fixed;inset:0;z-index:4;pointer-events:none}
+#cross{position:absolute;left:50%;top:50%;width:5px;height:5px;background:white;border-radius:50%}
+#keysHud{position:absolute;top:15px;left:15px;background:#000b;padding:12px;border:1px solid #aa7a36;font-size:18px}
+#message{position:absolute;top:22%;width:100%;text-align:center;font-size:24px;color:#ffe0a0;text-shadow:0 0 12px orange;opacity:0}
+#help{position:absolute;bottom:15px;left:15px;font-size:13px;text-shadow:1px 1px black}
+#pause{display:none;position:fixed;inset:0;z-index:20;background:#000e;align-items:center;justify-content:center;flex-direction:column}
+#scare{display:none;position:fixed;inset:0;z-index:30;background:#100000;align-items:center;justify-content:center;flex-direction:column}
+#face{width:min(75vw,480px);height:min(75vw,480px);border-radius:45%;background:radial-gradient(#b47a42,#160700);border:12px solid #100500;box-shadow:0 0 100px 35px red;position:relative;animation:shake .1s infinite alternate}
+.eye{position:absolute;top:30%;width:24%;height:18%;background:#050000;border-radius:50%;box-shadow:0 0 30px red}
 .eye:after{content:"";position:absolute;inset:25%;background:red;border-radius:50%}
-.eye.left{left:12%}.eye.right{right:12%}
-.mouth{position:absolute;left:16%;top:62%;width:68%;height:25%;background:#050000;border:8px solid #260707;border-radius:10% 10% 48% 48%}
-@keyframes faceMove{from{transform:scale(1) rotate(-2deg)}to{transform:scale(1.13) rotate(3deg)}}
+.left{left:12%}.right{right:12%}
+.mouth{position:absolute;left:15%;top:62%;width:70%;height:25%;background:#050000;border:8px solid #320707;border-radius:15% 15% 45% 45%}
+@keyframes shake{from{transform:rotate(-3deg) scale(1)}to{transform:rotate(3deg) scale(1.12)}}
 </style>
 </head>
 <body>
@@ -36,272 +36,413 @@ input{accent-color:red;width:220px}
 <h1>TUNG TUNG TUNG SAHUR</h1>
 <h2>HORROR HOUSE</h2>
 <p>Encuentra las 3 llaves y escapa de la casa.</p>
-<div class="settings">
-<label>Sensibilidad: <span id="sensValue">2.0</span></label><br>
+<div class="panel">
+Sensibilidad: <span id="sensText">2.0</span><br>
 <input id="sens" type="range" min=".5" max="6" step=".1" value="2">
 </div>
 <button id="start">JUGAR</button>
-<p>WASD: moverse | SHIFT: correr | F: linterna | ESC: pausa</p>
+<p>WASD: moverse | SHIFT: correr | F: linterna | E: recoger/abrir | ESC: pausa</p>
 <p>HECHO POR MARTINOLAS</p>
 </div>
 
 <div id="hud">
-<div id="crosshair"></div>
-<div id="keysHud">🔑 Llaves: <span id="keyCount">0</span>/3</div>
+<div id="cross"></div>
+<div id="keysHud">🔑 Llaves: <span id="count">0</span>/3</div>
 <div id="message"></div>
-<div id="info">WASD: moverse | SHIFT: correr | F: linterna | E: interactuar</div>
+<div id="help">WASD: moverse | SHIFT: correr | F: linterna | E: interactuar</div>
 </div>
 
-<div id="pauseMenu">
+<div id="pause">
 <h1>PAUSA</h1>
 <button id="resume">CONTINUAR</button>
-<div class="settings">
-<label>Sensibilidad: <span id="sensPauseValue">2.0</span></label><br>
-<input id="sensPause" type="range" min=".5" max="6" step=".1" value="2"><br><br>
-<label>Volumen: <span id="volumeValue">50</span>%</label><br>
-<input id="volume" type="range" min="0" max="100" value="50">
+<div class="panel">
+Sensibilidad: <span id="sensText2">2.0</span><br>
+<input id="sens2" type="range" min=".5" max="6" step=".1" value="2"><br><br>
+Volumen: <span id="volText">50</span>%<br>
+<input id="vol" type="range" min="0" max="100" value="50">
 </div>
 <button onclick="location.reload()">REINICIAR</button>
 </div>
 
 <div id="scare">
-<div id="scareFace">
+<div id="face">
 <div class="eye left"></div><div class="eye right"></div>
 <div class="mouth"></div>
 </div>
-<h1>¡TE HE ENCONTRADO!</h1>
+<h1>¡TE HA ENCONTRADO!</h1>
 <button onclick="location.reload()">VOLVER A INTENTAR</button>
 </div>
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-let playing=false,paused=false,gameOver=false,won=false;
-let yaw=0,pitch=0,sensitivity=.002,volume=.5,flashlightOn=true;
-const keys={};
-const $=id=>document.getElementById(id);
-
+// --------------------------------------------------
 // ESCENA
+// --------------------------------------------------
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x17130f);
 scene.fog=new THREE.FogExp2(0x17130f,.012);
-const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,120);
-camera.position.set(0,1.65,10);
+
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,100);
+camera.position.set(0,1.65,0);
+
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.35;
+renderer.toneMappingExposure=1.3;
 document.body.appendChild(renderer.domElement);
 
-// TEXTURAS
-function makeTexture(color,wood=false){
- const c=document.createElement("canvas");c.width=c.height=512;
- const ctx=c.getContext("2d");ctx.fillStyle=color;ctx.fillRect(0,0,512,512);
- for(let i=0;i<10000;i++){
-  ctx.fillStyle=`rgba(220,190,150,${Math.random()*.1})`;
-  ctx.fillRect(Math.random()*512,Math.random()*512,2,2);
+// --------------------------------------------------
+// MATERIALES
+// --------------------------------------------------
+function texture(color,wood=false){
+ const c=document.createElement("canvas");
+ c.width=c.height=256;
+ const ctx=c.getContext("2d");
+ ctx.fillStyle=color;
+ ctx.fillRect(0,0,256,256);
+ for(let i=0;i<3500;i++){
+  ctx.fillStyle=`rgba(220,190,150,${Math.random()*.12})`;
+  ctx.fillRect(Math.random()*256,Math.random()*256,2,2);
  }
- if(wood)for(let i=0;i<35;i++){
-  ctx.strokeStyle="rgba(0,0,0,.2)";ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(Math.random()*512,0);
-  ctx.bezierCurveTo(200,150,300,350,Math.random()*512,512);ctx.stroke();
+ if(wood){
+  for(let i=0;i<25;i++){
+   ctx.strokeStyle="rgba(0,0,0,.2)";
+   ctx.beginPath();
+   ctx.moveTo(Math.random()*256,0);
+   ctx.lineTo(Math.random()*256,256);
+   ctx.stroke();
+  }
  }
  const t=new THREE.CanvasTexture(c);
- t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;
+ t.wrapS=t.wrapT=THREE.RepeatWrapping;
+ t.colorSpace=THREE.SRGBColorSpace;
  return t;
 }
-const wallMat=new THREE.MeshStandardMaterial({map:makeTexture("#777064")});
-const woodMat=new THREE.MeshStandardMaterial({map:makeTexture("#63452d",true)});
-const floorMat=new THREE.MeshStandardMaterial({map:makeTexture("#443020",true)});
-floorMat.map.repeat.set(8,8);
-wallMat.map.repeat.set(2,2);
+const wallMat=new THREE.MeshStandardMaterial({map:texture("#777064")});
+const woodMat=new THREE.MeshStandardMaterial({map:texture("#60402b",true)});
+const floorMat=new THREE.MeshStandardMaterial({map:texture("#443020",true)});
+const darkMat=new THREE.MeshStandardMaterial({color:0x29211b});
+const sofaMat=new THREE.MeshStandardMaterial({color:0x49332b});
+const rugMat=new THREE.MeshStandardMaterial({color:0x612323});
+const metalMat=new THREE.MeshStandardMaterial({color:0x333333,metalness:.6,roughness:.5});
+
 const colliders=[];
 
 function box(x,y,z,w,h,d,mat,collision=true){
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
- m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);
- if(collision)colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ m.receiveShadow=true;
+ scene.add(m);
+ if(collision){
+  colliders.push({
+   minX:x-w/2,maxX:x+w/2,
+   minZ:z-d/2,maxZ:z+d/2
+  });
+ }
  return m;
 }
 
-// CASA GRANDE: 36 x 36
-box(0,-.15,0,36,.3,36,floorMat,false);
-box(0,3.15,0,36,.3,36,woodMat,false);
-box(0,1.5,-18,36,3,.35,wallMat);
-box(0,1.5,18,36,3,.35,wallMat);
-box(-18,1.5,0,.35,3,36,wallMat);
-box(18,1.5,0,.35,3,36,wallMat);
+// --------------------------------------------------
+// MAPA: CASA DE 9 HABITACIONES
+// --------------------------------------------------
+box(0,-.2,0,42,.4,42,floorMat,false);
+box(0,3.2,0,42,.3,42,woodMat,false);
 
-// Habitaciones y pasillos. Se dejan huecos de paso.
-box(-6,1.5,-10,.2,3,16,wallMat);
-box(6,1.5,-10,.2,3,16,wallMat);
-box(-12,1.5,-4,12,3,.2,wallMat);
-box(12,1.5,-4,12,3,.2,wallMat);
-box(-12,1.5,7,12,3,.2,wallMat);
-box(12,1.5,7,12,3,.2,wallMat);
-box(0,1.5,12,12,3,.2,wallMat);
-box(-12,1.5,13,12,3,.2,wallMat);
+// Paredes exteriores. La puerta principal tiene un hueco.
+box(-11,1.5,-21,20,3,.4,wallMat);
+box(11,1.5,-21,20,3,.4,wallMat);
+box(0,1.5,21,42,3,.4,wallMat);
+box(-21,1.5,0,.4,3,42,wallMat);
+box(21,1.5,0,.4,3,42,wallMat);
 
+// Paredes interiores verticales, con puertas centrales.
+for(const x of [-7,7]){
+ box(x,1.5,-14, .3,3,14,wallMat);
+ box(x,1.5,14, .3,3,14,wallMat);
+}
+
+// Paredes interiores horizontales, también con puertas.
+for(const z of [-7,7]){
+ box(-14,1.5,z,14,3,.3,wallMat);
+ box(14,1.5,z,14,3,.3,wallMat);
+}
+
+// --------------------------------------------------
+// CARTELES DE LAS HABITACIONES
+// --------------------------------------------------
+function sign(text,x,z){
+ const c=document.createElement("canvas");
+ c.width=512;c.height=128;
+ const ctx=c.getContext("2d");
+ ctx.fillStyle="#24170f";ctx.fillRect(0,0,512,128);
+ ctx.strokeStyle="#a17a4b";ctx.lineWidth=7;
+ ctx.strokeRect(4,4,504,120);
+ ctx.fillStyle="#f1d5a5";
+ ctx.font="bold 48px Arial";
+ ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.fillText(text,256,65);
+ const t=new THREE.CanvasTexture(c);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(4,1),new THREE.MeshBasicMaterial({map:t}));
+ m.position.set(x,2.45,z);
+ scene.add(m);
+}
+sign("DORMITORIO 1",-14,-20.7);
+sign("DORMITORIO 2",14,-20.7);
+sign("COCINA",14,-6.7);
+sign("COMEDOR",-14,7.3);
+sign("SALON",0,6.7);
+sign("ALMACEN",-14,20.7);
+sign("SOTANO",14,20.7);
+
+// --------------------------------------------------
 // MUEBLES
+// --------------------------------------------------
 function furniture(x,z,w,h,d,mat=woodMat){
- box(x,h/2,z,w,h,d,mat);
-}
-const sofa=new THREE.MeshStandardMaterial({color:0x47352c});
-const rug=new THREE.MeshStandardMaterial({color:0x542020});
-furniture(-12,-13,3,.5,1.2,sofa);
-furniture(-12,-13.5,3,1,.4,sofa);
-furniture(12,-13,2,1.2,1);
-furniture(12,2,2.5,.9,1.2);
-furniture(-12,2,2,1,1);
-furniture(0,14,2,.8,1);
-box(0,.02,14,4,.04,3,rug,false);
-furniture(-12,11,2,.8,1);
-furniture(12,11,2,.8,1);
-furniture(-12,-1,2,.8,1);
-furniture(12,-1,2,.8,1);
-
-// ESTANTERÍAS
-for(let z=-14;z<-8;z+=2){
- furniture(-15,z,.5,2,.5);
- furniture(15,z,.5,2,.5);
+ return box(x,h/2,z,w,h,d,mat,true);
 }
 
-// ILUMINACIÓN
-scene.add(new THREE.AmbientLight(0xffe6c6,.85));
-const moon=new THREE.DirectionalLight(0xb9c9e8,.7);
-moon.position.set(-5,9,5);scene.add(moon);
-const flashlight=new THREE.SpotLight(0xffe6bd,75,24,Math.PI/6,.45,1);
-camera.add(flashlight);camera.add(flashlight.target);
+// Dormitorio 1
+furniture(-15,-15,4,.65,2,sofaMat);
+furniture(-15,-15.8,4,1,.4,sofaMat);
+furniture(-11,-17,1.2,1.5,.7,woodMat);
+
+// Dormitorio 2
+furniture(15,-15,4,.65,2,sofaMat);
+furniture(15,-15.8,4,1,.4,sofaMat);
+furniture(11,-17,1.2,1.5,.7,woodMat);
+
+// Cocina
+furniture(15,-3,4,1,.9,darkMat);
+furniture(17,-5,1,.9,1,woodMat);
+
+// Comedor
+furniture(-14,11,3,.8,2,woodMat);
+furniture(-16,9, .5,1,.5,sofaMat);
+furniture(-12,9, .5,1,.5,sofaMat);
+
+// Salón
+furniture(-2,3,3,.6,1.2,sofaMat);
+furniture(-2,2.5,3,.8,.4,sofaMat);
+furniture(3,3,1.5,.6,1,woodMat);
+
+// Almacén
+furniture(-16,15,1,2,1,woodMat);
+furniture(-16,18,1,2,1,woodMat);
+furniture(-11,16,2,1,1,darkMat);
+
+// Sótano
+furniture(15,15,3,.8,1,woodMat);
+furniture(17,18,1,1.5,1,darkMat);
+
+// --------------------------------------------------
+// ALFOMBRAS
+// --------------------------------------------------
+function rug(x,z,w,d){
+ box(x,.015,z,w,.03,d,rugMat,false);
+}
+rug(-14,-13,5,4);
+rug(14,-13,5,4);
+rug(0,0,5,5);
+rug(-14,11,5,4);
+
+// --------------------------------------------------
+// LUCES
+// --------------------------------------------------
+scene.add(new THREE.AmbientLight(0xffdfbd,.7));
+
+const moon=new THREE.DirectionalLight(0xb9c9e8,.5);
+moon.position.set(-5,12,8);
+scene.add(moon);
+
+const flashlight=new THREE.SpotLight(0xffe6bd,65,25,Math.PI/6,.5,1);
+camera.add(flashlight);
+camera.add(flashlight.target);
 flashlight.position.set(0,0,0);
 flashlight.target.position.set(0,0,-1);
 scene.add(camera);
 
 function lamp(x,z){
- const light=new THREE.PointLight(0xffbd80,12,12);
- light.position.set(x,2.65,z);scene.add(light);
- const bulb=new THREE.Mesh(new THREE.SphereGeometry(.13,12,12),new THREE.MeshBasicMaterial({color:0xffbd80}));
- bulb.position.copy(light.position);scene.add(bulb);
+ const l=new THREE.PointLight(0xffbd80,10,12);
+ l.position.set(x,2.7,z);
+ scene.add(l);
+ const bulb=new THREE.Mesh(
+  new THREE.SphereGeometry(.12,10,10),
+  new THREE.MeshBasicMaterial({color:0xffbd80})
+ );
+ bulb.position.copy(l.position);
+ scene.add(bulb);
 }
-for(const x of [-12,0,12])for(const z of [-13,-1,11,15])lamp(x,z);
+for(const x of [-14,0,14]){
+ for(const z of [-14,0,14])lamp(x,z);
+}
 
-// LLAVES
-const keysToFind=[];
-const keyMaterial=new THREE.MeshStandardMaterial({color:0xffcc22,metalness:.8,roughness:.2,emissive:0x664400});
+// --------------------------------------------------
+// LLAVES: UNA EN CADA HABITACIÓN SELECCIONADA
+// --------------------------------------------------
+const keysFound=[];
+const gold=new THREE.MeshStandardMaterial({
+ color:0xffc928,metalness:.8,roughness:.2,
+ emissive:0x553300
+});
+
 function createKey(x,z){
  const g=new THREE.Group();
- const ring=new THREE.Mesh(new THREE.TorusGeometry(.22,.055,8,18),keyMaterial);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.23,.06,8,18),gold);
  g.add(ring);
- const stem=new THREE.Mesh(new THREE.BoxGeometry(.48,.08,.08),keyMaterial);
- stem.position.x=.3;g.add(stem);
- const tooth=new THREE.Mesh(new THREE.BoxGeometry(.08,.18,.08),keyMaterial);
- tooth.position.set(.45,-.08,0);g.add(tooth);
- g.position.set(x,.85,z);
+ const stem=new THREE.Mesh(new THREE.BoxGeometry(.55,.09,.09),gold);
+ stem.position.x=.35;
+ g.add(stem);
+ const tooth=new THREE.Mesh(new THREE.BoxGeometry(.1,.2,.1),gold);
+ tooth.position.set(.52,-.1,0);
+ g.add(tooth);
+ g.position.set(x,.8,z);
  scene.add(g);
- keysToFind.push({group:g,found:false});
+ keysFound.push({group:g,found:false});
 }
-createKey(-14,-14);
-createKey(14,3);
-createKey(-13,14);
+createKey(-17,-12); // Dormitorio 1
+createKey(17,-3);   // Cocina
+createKey(17,16);   // Sótano
 
+let collected=0;
+
+// --------------------------------------------------
 // PUERTA DE SALIDA
-const exitDoor=box(0,1.4,-17.65,2.3,2.8,.25,woodMat,false);
-const exitSign=new THREE.Mesh(new THREE.BoxGeometry(1.4,.4,.1),new THREE.MeshBasicMaterial({color:0x164b24}));
-exitSign.position.set(0,2.7,-17.4);scene.add(exitSign);
-let doorOpen=false;
+// --------------------------------------------------
+const door=box(0,1.4,-20.7,2.8,2.8,.25,woodMat,false);
+const exitSign=new THREE.Mesh(
+ new THREE.BoxGeometry(1.8,.4,.1),
+ new THREE.MeshBasicMaterial({color:0x17652b})
+);
+exitSign.position.set(0,2.8,-20.4);
+scene.add(exitSign);
 
-// MONSTRUO
+// --------------------------------------------------
+// MONSTRUO: APARECE EN EL GARAJE
+// --------------------------------------------------
 const monster=new THREE.Group();
 const skin=new THREE.MeshStandardMaterial({color:0x80552d,roughness:1});
-const black=new THREE.MeshStandardMaterial({color:0x090303});
+const black=new THREE.MeshStandardMaterial({color:0x080303});
 const red=new THREE.MeshBasicMaterial({color:0xff0000});
-function part(geo,mat,x,y,z){
- const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);
- m.castShadow=true;monster.add(m);return m;
+
+function monsterPart(geo,mat,x,y,z){
+ const m=new THREE.Mesh(geo,mat);
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ monster.add(m);
+ return m;
 }
-part(new THREE.CylinderGeometry(.35,.48,1.8,12),skin,0,1.2,0);
-part(new THREE.SphereGeometry(.48,16,16),skin,0,2.35,0);
-part(new THREE.SphereGeometry(.09,12,12),red,-.2,2.4,-.4);
-part(new THREE.SphereGeometry(.09,12,12),red,.2,2.4,-.4);
-part(new THREE.BoxGeometry(.35,.15,.1),black,0,2.12,-.43);
-const armL=part(new THREE.CylinderGeometry(.09,.13,1.1,8),skin,-.48,1.35,0);
-const armR=part(new THREE.CylinderGeometry(.09,.13,1.1,8),skin,.48,1.35,0);
-const legL=part(new THREE.CylinderGeometry(.13,.16,.9,8),skin,-.2,.35,0);
-const legR=part(new THREE.CylinderGeometry(.13,.16,.9,8),skin,.2,.35,0);
-monster.position.set(15,0,-15);
+monsterPart(new THREE.CylinderGeometry(.35,.48,1.8,12),skin,0,1.2,0);
+monsterPart(new THREE.SphereGeometry(.48,16,16),skin,0,2.35,0);
+monsterPart(new THREE.SphereGeometry(.09,12,12),red,-.2,2.4,-.4);
+monsterPart(new THREE.SphereGeometry(.09,12,12),red,.2,2.4,-.4);
+monsterPart(new THREE.BoxGeometry(.35,.15,.1),black,0,2.12,-.43);
+const armL=monsterPart(new THREE.CylinderGeometry(.09,.13,1.1,8),skin,-.48,1.35,0);
+const armR=monsterPart(new THREE.CylinderGeometry(.09,.13,1.1,8),skin,.48,1.35,0);
+const legL=monsterPart(new THREE.CylinderGeometry(.13,.16,.9,8),skin,-.2,.35,0);
+const legR=monsterPart(new THREE.CylinderGeometry(.13,.16,.9,8),skin,.2,.35,0);
+
+// NUEVA POSICIÓN: GARAJE, ESQUINA INFERIOR IZQUIERDA
+monster.position.set(-16,0,16);
 scene.add(monster);
 
+// --------------------------------------------------
 // AUDIO
-let audioContext=null,ambientGain=null;
+// --------------------------------------------------
+let audio=null,ambientGain=null,volume=.5;
+
 function startAudio(){
- if(audioContext){audioContext.resume();return;}
- audioContext=new (window.AudioContext||window.webkitAudioContext)();
- const osc=audioContext.createOscillator();
- ambientGain=audioContext.createGain();
- osc.type="sawtooth";osc.frequency.value=42;
+ if(audio){audio.resume();return;}
+ audio=new (window.AudioContext||window.webkitAudioContext)();
+ const osc=audio.createOscillator();
+ ambientGain=audio.createGain();
+ osc.type="sawtooth";
+ osc.frequency.value=43;
  ambientGain.gain.value=.025*volume;
- osc.connect(ambientGain);ambientGain.connect(audioContext.destination);
+ osc.connect(ambientGain);
+ ambientGain.connect(audio.destination);
  osc.start();
 }
-function knockSound(distance){
- if(!audioContext)return;
- const now=audioContext.currentTime;
- const gain=audioContext.createGain();
- const osc=audioContext.createOscillator();
- osc.type="triangle";osc.frequency.setValueAtTime(115,now);
- osc.frequency.exponentialRampToValueAtTime(48,now+.13);
+function knock(distance){
+ if(!audio)return;
+ const now=audio.currentTime;
+ const osc=audio.createOscillator();
+ const gain=audio.createGain();
+ osc.type="triangle";
+ osc.frequency.setValueAtTime(120,now);
+ osc.frequency.exponentialRampToValueAtTime(45,now+.15);
  gain.gain.setValueAtTime(.0001,now);
- gain.gain.exponentialRampToValueAtTime(Math.max(.001,.7*(1-distance/25))*volume,now+.015);
- gain.gain.exponentialRampToValueAtTime(.0001,now+.22);
- osc.connect(gain);gain.connect(audioContext.destination);
- osc.start(now);osc.stop(now+.23);
+ gain.gain.exponentialRampToValueAtTime(Math.max(.001,.6*(1-distance/27))*volume,now+.02);
+ gain.gain.exponentialRampToValueAtTime(.0001,now+.3);
+ osc.connect(gain);gain.connect(audio.destination);
+ osc.start(now);osc.stop(now+.31);
 }
-function jumpscareSound(){
- if(!audioContext)return;
- const now=audioContext.currentTime;
- const osc=audioContext.createOscillator();
- const gain=audioContext.createGain();
+function scareSound(){
+ if(!audio)return;
+ const now=audio.currentTime;
+ const osc=audio.createOscillator();
+ const gain=audio.createGain();
  osc.type="sawtooth";
- osc.frequency.setValueAtTime(700,now);
- osc.frequency.exponentialRampToValueAtTime(35,now+1.4);
- gain.gain.setValueAtTime(.8*volume,now);
+ osc.frequency.setValueAtTime(850,now);
+ osc.frequency.exponentialRampToValueAtTime(35,now+1.5);
+ gain.gain.setValueAtTime(.7*volume,now);
  gain.gain.exponentialRampToValueAtTime(.001,now+1.6);
- osc.connect(gain);gain.connect(audioContext.destination);
+ osc.connect(gain);gain.connect(audio.destination);
  osc.start(now);osc.stop(now+1.7);
 }
 
+// --------------------------------------------------
 // CONTROLES
+// --------------------------------------------------
+const pressed={};
+let playing=false,paused=false,gameOver=false;
+let yaw=0,pitch=0,sensitivity=.002;
+
 document.addEventListener("keydown",e=>{
- keys[e.code]=true;
- if(e.code==="KeyF"&&playing){flashlightOn=!flashlightOn;flashlight.visible=flashlightOn;}
+ pressed[e.code]=true;
+ if(e.code==="KeyF"&&playing)flashlight.visible=!flashlight.visible;
  if(e.code==="KeyE"&&playing)interact();
 });
-document.addEventListener("keyup",e=>keys[e.code]=false);
+document.addEventListener("keyup",e=>pressed[e.code]=false);
+function clearKeys(){for(const k in pressed)pressed[k]=false;}
+
 document.addEventListener("mousemove",e=>{
  if(!playing||document.pointerLockElement!==renderer.domElement)return;
  yaw-=e.movementX*sensitivity;
  pitch-=e.movementY*sensitivity;
- pitch=Math.max(-1.4,Math.min(1.4,pitch));
- camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch;
+ pitch=Math.max(-1.35,Math.min(1.35,pitch));
+ camera.rotation.order="YXZ";
+ camera.rotation.y=yaw;
+ camera.rotation.x=pitch;
 });
 
+// --------------------------------------------------
+// COLISIONES
+// --------------------------------------------------
 function blocked(x,z,r=.32){
- return colliders.some(c=>x+r>c.minX&&x-r<c.maxX&&z+r>c.minZ&&z-r<c.maxZ);
+ return colliders.some(c=>
+  x+r>c.minX&&x-r<c.maxX&&
+  z+r>c.minZ&&z-r<c.maxZ
+ );
 }
+
 function updatePlayer(dt){
- if(!playing)return;
  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
  const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
  const move=new THREE.Vector3();
- if(keys.KeyW)move.add(forward);
- if(keys.KeyS)move.sub(forward);
- if(keys.KeyA)move.sub(right);
- if(keys.KeyD)move.add(right);
+
+ if(pressed.KeyW)move.add(forward);
+ if(pressed.KeyS)move.sub(forward);
+ if(pressed.KeyA)move.sub(right);
+ if(pressed.KeyD)move.add(right);
+
  if(move.length()>0){
   move.normalize();
-  const speed=(keys.ShiftLeft||keys.ShiftRight)?5:3;
+  const speed=(pressed.ShiftLeft||pressed.ShiftRight)?5.2:3.2;
   const nx=camera.position.x+move.x*speed*dt;
   const nz=camera.position.z+move.z*speed*dt;
   if(!blocked(nx,camera.position.z,.32))camera.position.x=nx;
@@ -310,168 +451,227 @@ function updatePlayer(dt){
  camera.position.y=1.65;
 }
 
-// CAMINO DEL MONSTRUO
-function findWaypoint(sx,sz,tx,tz){
- const step=.5;
- const x0=Math.round(sx/step),z0=Math.round(sz/step);
- const x1=Math.round(tx/step),z1=Math.round(tz/step);
+// --------------------------------------------------
+// NAVEGACIÓN DEL MONSTRUO POR EL MAPA
+// --------------------------------------------------
+const STEP=.75;
+const MIN=-20,MAX=20;
+let route=[],routeIndex=0,lastPath=0,lastKnock=0,walkTime=0;
+
+function gridCoord(v){return Math.round((v-MIN)/STEP);}
+function worldCoord(v){return MIN+v*STEP;}
+
+function findRoute(){
+ const sx=gridCoord(monster.position.x);
+ const sz=gridCoord(monster.position.z);
+ const tx=gridCoord(camera.position.x);
+ const tz=gridCoord(camera.position.z);
  const id=(x,z)=>x+","+z;
- const open=[{x:x0,z:z0,path:[]}];
- const visited=new Set([id(x0,z0)]);
- const dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
- let iterations=0;
- while(open.length&&iterations++<2500){
-  open.sort((a,b)=>
-   Math.hypot(a.x-x1,a.z-z1)-Math.hypot(b.x-x1,b.z-z1)
-  );
-  const cur=open.shift();
-  if(Math.hypot(cur.x-x1,cur.z-z1)<1.5)return cur.path[0]||null;
+ const start=id(sx,sz),goal=id(tx,tz);
+ const queue=[{x:sx,z:sz}];
+ let head=0;
+ const previous=new Map();
+ previous.set(start,null);
+ const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+ let found=false;
+
+ while(head<queue.length&&queue.length<6000){
+  const cur=queue[head++];
+  const key=id(cur.x,cur.z);
+  if(key===goal){found=true;break;}
   for(const [dx,dz] of dirs){
-   const x=cur.x+dx,z=cur.z+dz,k=id(x,z);
-   if(visited.has(k))continue;
-   if(blocked(x*step,z*step,.65))continue;
-   visited.add(k);
-   open.push({x,z,path:[...cur.path,{x:x*step,z:z*step}]});
+   const x=cur.x+dx,z=cur.z+dz;
+   const wx=worldCoord(x),wz=worldCoord(z);
+   const k=id(x,z);
+   if(x<0||x>Math.round((MAX-MIN)/STEP)||z<0||z>Math.round((MAX-MIN)/STEP))continue;
+   if(previous.has(k)||blocked(wx,wz,.48))continue;
+   previous.set(k,key);
+   queue.push({x,z});
   }
  }
- return null;
+ if(!found)return [];
+ const result=[];
+ let cur=goal;
+ while(cur&&cur!==start){
+  const [x,z]=cur.split(",").map(Number);
+  result.push({x:worldCoord(x),z:worldCoord(z)});
+  cur=previous.get(cur);
+ }
+ result.reverse();
+ return result;
 }
 
-let lastKnock=0,lastPath=0,waypoint=null,walkTime=0;
 function updateMonster(dt){
  if(!playing)return;
  const dx=camera.position.x-monster.position.x;
  const dz=camera.position.z-monster.position.z;
  const distance=Math.hypot(dx,dz);
+
  if(distance<1.5){triggerScare();return;}
+
  const now=performance.now();
- if(now-lastPath>450||!waypoint){
-  waypoint=findWaypoint(monster.position.x,monster.position.z,camera.position.x,camera.position.z);
+ if(now-lastPath>650||routeIndex>=route.length){
+  route=findRoute();
+  routeIndex=0;
   lastPath=now;
  }
- if(waypoint){
-  const vx=waypoint.x-monster.position.x;
-  const vz=waypoint.z-monster.position.z;
+
+ if(routeIndex<route.length){
+  const target=route[routeIndex];
+  const vx=target.x-monster.position.x;
+  const vz=target.z-monster.position.z;
   const len=Math.hypot(vx,vz);
-  if(len>.1){
-   const speed=distance<8?2.5:1.9;
+  if(len<.5){
+   routeIndex++;
+  }else{
+   const speed=distance<9?2.5:1.9;
    const nx=monster.position.x+(vx/len)*speed*dt;
    const nz=monster.position.z+(vz/len)*speed*dt;
-   if(!blocked(nx,nz,.65)){
-    monster.position.x=nx;monster.position.z=nz;
+   if(!blocked(nx,nz,.45)){
+    monster.position.x=nx;
+    monster.position.z=nz;
+   }else{
+    route=[];
+    lastPath=0;
    }
    monster.rotation.y=Math.atan2(dx,dz);
    walkTime+=dt*8;
-   armL.rotation.x=Math.sin(walkTime)*.6;
-   armR.rotation.x=-Math.sin(walkTime)*.6;
-   legL.rotation.x=-Math.sin(walkTime)*.6;
-   legR.rotation.x=Math.sin(walkTime)*.6;
+   armL.rotation.x=Math.sin(walkTime)*.65;
+   armR.rotation.x=-Math.sin(walkTime)*.65;
+   legL.rotation.x=-Math.sin(walkTime)*.65;
+   legR.rotation.x=Math.sin(walkTime)*.65;
   }
  }
- const interval=Math.max(450,3200-distance*100);
- if(distance<25&&now-lastKnock>interval){
-  knockSound(distance);lastKnock=now;
+
+ const interval=Math.max(500,3300-distance*100);
+ if(distance<27&&now-lastKnock>interval){
+  knock(distance);
+  lastKnock=now;
  }
 }
 
-// LLAVES E INTERACCIÓN
-let foundKeys=0,messageTimer=null;
-function showMessage(text){
- $("message").textContent=text;
- $("message").style.opacity=1;
+// --------------------------------------------------
+// RECOGER LLAVES Y ABRIR LA PUERTA
+// --------------------------------------------------
+let messageTimer;
+function message(t){
+ const el=document.getElementById("message");
+ el.textContent=t;
+ el.style.opacity=1;
  clearTimeout(messageTimer);
- messageTimer=setTimeout(()=>$("message").style.opacity=0,2200);
+ messageTimer=setTimeout(()=>el.style.opacity=0,2400);
 }
+
 function interact(){
- for(const key of keysToFind){
+ for(const key of keysFound){
   if(key.found)continue;
-  const d=key.group.position.distanceTo(camera.position);
-  if(d<2.5){
-   key.found=true;scene.remove(key.group);
-   foundKeys++;
-   $("keyCount").textContent=foundKeys;
-   showMessage("¡HAS ENCONTRADO UNA LLAVE!");
+  const dx=key.group.position.x-camera.position.x;
+  const dz=key.group.position.z-camera.position.z;
+  if(Math.hypot(dx,dz)<2.6){
+   key.found=true;
+   scene.remove(key.group);
+   collected++;
+   document.getElementById("count").textContent=collected;
+   message("¡HAS ENCONTRADO UNA LLAVE!");
    return;
   }
  }
- const d=camera.position.distanceTo(new THREE.Vector3(0,1.5,-17.65));
+
+ const d=Math.hypot(camera.position.x,camera.position.z+20.7);
  if(d<3){
-  if(foundKeys>=3){
-   won=true;playing=false;
-   showMessage("¡HAS ESCAPADO!");
-   setTimeout(()=>{
-    alert("¡HAS ESCAPADO DE TUNG TUNG TUNG SAHUR! ¡ENHORABUENA!");
-    location.reload();
-   },400);
-  }else showMessage("LA PUERTA ESTÁ CERRADA. FALTAN "+(3-foundKeys)+" LLAVES.");
+  if(collected===3){
+   playing=false;
+   alert("¡HAS ESCAPADO DE TUNG TUNG TUNG SAHUR!");
+   location.reload();
+  }else{
+   message("PUERTA CERRADA: TE FALTAN "+(3-collected)+" LLAVES.");
+  }
  }
 }
 
 function updateKeys(dt){
- for(const key of keysToFind){
-  if(!key.found){
-   key.group.rotation.y+=dt*1.5;
-   key.group.position.y=.85+Math.sin(performance.now()*.003)*.12;
-  }
+ for(const k of keysFound){
+  if(k.found)continue;
+  k.group.rotation.y+=dt*1.6;
+  k.group.position.y=.8+Math.sin(performance.now()*.003)*.12;
  }
 }
 
+// --------------------------------------------------
+// JUMPSCARE Y PAUSA
+// --------------------------------------------------
 function triggerScare(){
  if(gameOver)return;
- gameOver=true;playing=false;paused=false;
- $("pauseMenu").style.display="none";
- $("hud").style.display="none";
- $("scare").style.display="flex";
+ gameOver=true;
+ playing=false;
+ document.getElementById("hud").style.display="none";
+ document.getElementById("pause").style.display="none";
+ document.getElementById("scare").style.display="flex";
  if(document.pointerLockElement)document.exitPointerLock();
- jumpscareSound();
+ scareSound();
 }
 
-// PAUSA
-function clearKeys(){for(const k in keys)keys[k]=false}
 function pauseGame(){
  if(!playing||gameOver)return;
- playing=false;paused=true;clearKeys();
- $("pauseMenu").style.display="flex";
+ playing=false;
+ paused=true;
+ clearKeys();
+ document.getElementById("pause").style.display="flex";
  if(document.pointerLockElement)document.exitPointerLock();
 }
 function resumeGame(){
  if(gameOver)return;
- clearKeys();renderer.domElement.requestPointerLock();
+ renderer.domElement.requestPointerLock();
 }
 document.addEventListener("pointerlockchange",()=>{
  if(gameOver)return;
- const locked=document.pointerLockElement===renderer.domElement;
- if(locked){playing=true;paused=false;$("pauseMenu").style.display="none";}
- else if(playing){playing=false;paused=true;$("pauseMenu").style.display="flex";}
+ if(document.pointerLockElement===renderer.domElement){
+  playing=true;
+  paused=false;
+  document.getElementById("pause").style.display="none";
+ }else if(playing){
+  playing=false;
+  paused=true;
+  document.getElementById("pause").style.display="flex";
+ }
  clearKeys();
 });
 document.addEventListener("keydown",e=>{
  if(e.code==="Escape"&&playing)pauseGame();
 });
-$("resume").onclick=resumeGame;
+document.getElementById("resume").onclick=resumeGame;
 
+// --------------------------------------------------
+// AJUSTES
+// --------------------------------------------------
 function setSensitivity(v){
  sensitivity=Number(v)/1000;
- $("sensValue").textContent=Number(v).toFixed(1);
- $("sensPauseValue").textContent=Number(v).toFixed(1);
- $("sens").value=v;$("sensPause").value=v;
+ document.getElementById("sensText").textContent=Number(v).toFixed(1);
+ document.getElementById("sensText2").textContent=Number(v).toFixed(1);
+ document.getElementById("sens").value=v;
+ document.getElementById("sens2").value=v;
 }
-$("sens").oninput=e=>setSensitivity(e.target.value);
-$("sensPause").oninput=e=>setSensitivity(e.target.value);
-$("volume").oninput=e=>{
+document.getElementById("sens").oninput=e=>setSensitivity(e.target.value);
+document.getElementById("sens2").oninput=e=>setSensitivity(e.target.value);
+document.getElementById("vol").oninput=e=>{
  volume=Number(e.target.value)/100;
- $("volumeValue").textContent=e.target.value;
+ document.getElementById("volText").textContent=e.target.value;
  if(ambientGain)ambientGain.gain.value=.025*volume;
 };
 
-$("start").onclick=()=>{
- startAudio();setSensitivity($("sens").value);
- $("menu").style.display="none";$("hud").style.display="block";
+document.getElementById("start").onclick=()=>{
+ startAudio();
+ setSensitivity(document.getElementById("sens").value);
+ document.getElementById("menu").style.display="none";
+ document.getElementById("hud").style.display="block";
  renderer.domElement.requestPointerLock();
 };
 
-// ANIMACIÓN
+// --------------------------------------------------
+// BUCLE DEL JUEGO
+// --------------------------------------------------
 const clock=new THREE.Clock();
+
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.05);
