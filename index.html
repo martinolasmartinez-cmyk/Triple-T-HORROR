@@ -39,8 +39,10 @@ input{accent-color:red;width:200px}
 <h1>TUNG TUNG TUNG SAHUR</h1>
 <h2>HORROR HOUSE</h2>
 <p>Encuentra las 3 llaves y escapa de la casa.</p>
-<div class="panel">Sensibilidad: <span id="sensText">2.0</span><br>
-<input id="sens" type="range" min=".5" max="6" step=".1" value="2"></div>
+<div class="panel">
+Sensibilidad: <span id="sensText">2.0</span><br>
+<input id="sens" type="range" min=".5" max="6" step=".1" value="2">
+</div>
 <button id="start">JUGAR</button>
 <p>WASD: moverse | SHIFT: correr | F: linterna | E: interactuar | ESC: pausa</p>
 </div>
@@ -56,10 +58,12 @@ input{accent-color:red;width:200px}
 <div id="pause">
 <h1>PAUSA</h1>
 <button id="resume">CONTINUAR</button>
-<div class="panel">Sensibilidad: <span id="sensText2">2.0</span><br>
+<div class="panel">
+Sensibilidad: <span id="sensText2">2.0</span><br>
 <input id="sens2" type="range" min=".5" max="6" step=".1" value="2"><br><br>
 Volumen: <span id="volText">50</span>%<br>
-<input id="vol" type="range" min="0" max="100" value="50"></div>
+<input id="vol" type="range" min="0" max="100" value="50">
+</div>
 <button onclick="location.reload()">REINICIAR</button>
 </div>
 
@@ -77,8 +81,8 @@ Volumen: <span id="volText">50</span>%<br>
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x020202);
-scene.fog=new THREE.FogExp2(0x030201,.027);
+scene.background=new THREE.Color(0x000000);
+scene.fog=new THREE.FogExp2(0x010101,.055);
 
 const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,140);
 camera.position.set(0,1.65,19);
@@ -158,7 +162,7 @@ box(0,1.5,24,48,3,.4,wallMat);
 box(-24,1.5,0,.4,3,48,wallMat);
 box(24,1.5,0,.4,3,48,wallMat);
 
-// Divisiones
+// Divisiones interiores
 function wallSegmentsVertical(x){
  const spans=[[-24,-17.6],[-14.4,-1.6],[1.6,14.4],[17.6,24]];
  for(const [a,b] of spans)
@@ -267,15 +271,15 @@ furniture(20,18,1,2,1);
 furniture(12,19,2,.9,1);
 furniture(20,12,1,1.5,1);
 
-// Iluminación oscura
-scene.add(new THREE.AmbientLight(0x171321,.12));
-const moon=new THREE.DirectionalLight(0x536080,.12);
+// Iluminación
+scene.add(new THREE.AmbientLight(0x050307,.035));
+const moon=new THREE.DirectionalLight(0x536080,.08);
 moon.position.set(-5,12,8);
 scene.add(moon);
 
 const flickerLights=[];
 function lamp(x,z){
- const light=new THREE.PointLight(0xff9a55,2.5,9);
+ const light=new THREE.PointLight(0xff9a55,1.5,7);
  light.position.set(x,2.7,z);
  scene.add(light);
  flickerLights.push(light);
@@ -291,7 +295,7 @@ for(const x of [-16,0,16])
 
 function updateFlicker(){
  for(const light of flickerLights){
-  light.intensity=Math.random()<.035?.05:2+Math.random()*1.5;
+  light.intensity=Math.random()<.05?.02:.8+Math.random()*1.1;
  }
 }
 
@@ -330,7 +334,7 @@ function openExit(){
  if(i>=0)colliders.splice(i,1);
 }
 
-// Monstruo de madera
+// Monstruo
 const monster=new THREE.Group();
 const monsterWood=new THREE.MeshStandardMaterial({
  map:makeTexture('#986338',true),roughness:.95
@@ -357,7 +361,6 @@ mpart(new THREE.SphereGeometry(.075,12,12),monsterRed,.17,2.35,-.34);
 // Boca ensangrentada
 mpart(new THREE.BoxGeometry(.48,.29,.09),bloodMat,0,2.08,-.37);
 mpart(new THREE.BoxGeometry(.34,.18,.035),monsterDark,0,2.08,-.43);
-
 for(let i=0;i<5;i++){
  const tooth=mpart(new THREE.ConeGeometry(.045,.13,4),
  teethMat,-.14+i*.07,2.19,-.46);
@@ -384,7 +387,7 @@ monster.position.set(16,0,17);
 scene.add(monster);
 
 // Linterna
-const flashlight=new THREE.SpotLight(0xffe6bd,110,19,Math.PI/8,.65,1.5);
+const flashlight=new THREE.SpotLight(0xffe6bd,125,17,Math.PI/10,.7,1.8);
 camera.add(flashlight);
 camera.add(flashlight.target);
 flashlight.target.position.set(0,0,-1);
@@ -423,6 +426,7 @@ function knock(distance){
 const pressed={};
 let playing=false,paused=false,gameOver=false;
 let yaw=0,pitch=0,sensitivity=.002;
+
 function blocked(x,z,r=.32){
  if(x<-23.45||x>23.45||z>23.45)return true;
  if(z<-23.45&&!doorOpen)return true;
@@ -448,6 +452,7 @@ document.addEventListener('mousemove',e=>{
  camera.rotation.y=yaw;
  camera.rotation.x=pitch;
 });
+
 function updatePlayer(dt){
  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
  const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
@@ -477,6 +482,7 @@ const STEP=.6,MIN=-23.1,MAX=23.1;
 let route=[],routeIndex=0,lastPath=0,lastKnock=0,walkTime=0;
 function gridCoord(v){return Math.round((v-MIN)/STEP);}
 function worldCoord(v){return MIN+v*STEP;}
+
 function findRoute(){
  const sx=gridCoord(monster.position.x),sz=gridCoord(monster.position.z);
  const tx=gridCoord(camera.position.x),tz=gridCoord(camera.position.z);
@@ -512,6 +518,7 @@ function findRoute(){
  result.reverse();
  return result;
 }
+
 function updateMonster(dt){
  if(!playing)return;
  const dx=camera.position.x-monster.position.x;
@@ -550,7 +557,7 @@ function updateMonster(dt){
  }
 }
 
-// Llaves e interacción
+// Llaves
 let messageTimer;
 function message(t){
  const el=document.getElementById('message');
@@ -621,7 +628,6 @@ function triggerScare(){
   master.gain.value=volume*.8;
   master.connect(audio.destination);
 
-  // Sonido sintético distorsionado
   const scream=audio.createOscillator();
   const screamGain=audio.createGain();
   const distortion=audio.createWaveShaper();
@@ -643,7 +649,6 @@ function triggerScare(){
   scream.start(now);
   scream.stop(now+1.6);
 
-  // Golpe grave
   const bass=audio.createOscillator();
   const bassGain=audio.createGain();
   bass.type='sine';
@@ -661,7 +666,7 @@ function triggerScare(){
  setTimeout(()=>scare.style.background='#100000',300);
 }
 
-// Animación de puerta
+// Puerta
 function animateDoor(dt){
  if(!doorOpening)return;
  exitDoor.rotation.y-=dt*2.5;
@@ -699,15 +704,31 @@ document.addEventListener('keydown',e=>{
 });
 document.getElementById('resume').onclick=resumeGame;
 
-function setSensitivity(v){
- sensitivity=Number(v)/1000;
- document.getElementById('sensText').textContent=Number(v).toFixed(1);
- document.getElementById('sensText2').textContent=Number(v).toFixed(1);
- document.getElementById('sens').value=v;
- document.getElementById('sens2').value=v;
+// Sensibilidad persistente
+function loadSensitivity(){
+ const saved=localStorage.getItem('tung_sensitivity');
+ if(saved===null)return 2;
+ const value=Number(saved);
+ if(!Number.isFinite(value))return 2;
+ return Math.max(.5,Math.min(6,value));
 }
+
+function setSensitivity(v){
+ const value=Math.max(.5,Math.min(6,Number(v)));
+ sensitivity=value/1000;
+ localStorage.setItem('tung_sensitivity',String(value));
+ document.getElementById('sensText').textContent=value.toFixed(1);
+ document.getElementById('sensText2').textContent=value.toFixed(1);
+ document.getElementById('sens').value=value;
+ document.getElementById('sens2').value=value;
+}
+
+const savedSensitivity=loadSensitivity();
+setSensitivity(savedSensitivity);
+
 document.getElementById('sens').oninput=e=>setSensitivity(e.target.value);
 document.getElementById('sens2').oninput=e=>setSensitivity(e.target.value);
+
 document.getElementById('vol').oninput=e=>{
  volume=Number(e.target.value)/100;
  document.getElementById('volText').textContent=e.target.value;
@@ -716,14 +737,16 @@ document.getElementById('vol').oninput=e=>{
 
 document.getElementById('start').onclick=()=>{
  startAudio();
- setSensitivity(document.getElementById('sens').value);
+ setSensitivity(loadSensitivity());
  document.getElementById('menu').style.display='none';
  document.getElementById('hud').style.display='block';
  renderer.domElement.requestPointerLock();
 };
 
+// Bucle principal
 const clock=new THREE.Clock();
 let flickerTimer=0;
+
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.05);
