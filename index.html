@@ -3,180 +3,127 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TUNG TUNG TUNG SAHUR HORROR</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TUNG TUNG HORROR HOUSE</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#000;color:white;font-family:Arial}
 canvas{display:block}
 .screen{
- position:fixed;inset:0;z-index:20;
- display:flex;align-items:center;justify-content:center;
- flex-direction:column;text-align:center;
- background:radial-gradient(#30271d,#000 78%);
+ position:fixed;inset:0;z-index:20;display:flex;
+ align-items:center;justify-content:center;flex-direction:column;
+ text-align:center;background:radial-gradient(#393025,#080706 80%);
 }
-h1{color:#b00000;text-shadow:0 0 25px red;font-size:clamp(32px,6vw,65px)}
-button{
- background:#850000;color:white;border:1px solid red;
- padding:13px 28px;font-size:17px;margin:8px;cursor:pointer
-}
-button:hover{background:#bd0000}
-.settings{background:#171717;border:1px solid #555;padding:15px 25px;margin:12px}
-input{accent-color:red;width:230px}
+h1{color:#d00000;text-shadow:0 0 25px red;font-size:clamp(30px,5vw,60px)}
+button{background:#850000;color:white;border:1px solid red;padding:13px 28px;font-size:17px;margin:8px;cursor:pointer}
+button:hover{background:#c00000}
+.settings{background:#171717;border:1px solid #555;padding:15px;margin:12px}
+input{accent-color:red;width:220px}
 #hud{display:none;position:fixed;inset:0;z-index:5;pointer-events:none}
-#crosshair{position:absolute;left:50%;top:50%;width:6px;height:6px;background:white;border-radius:50%}
-#info{position:absolute;bottom:15px;left:15px;color:#ddd;font-size:13px}
-#pauseMenu{
- display:none;position:fixed;inset:0;z-index:25;
- background:rgba(0,0,0,.94);align-items:center;
- justify-content:center;flex-direction:column;text-align:center
-}
-#scare{
- display:none;position:fixed;inset:0;z-index:40;
- background:#260000;align-items:center;justify-content:center;
- flex-direction:column;overflow:hidden;animation:shake .08s infinite
-}
-#scareFace{
- position:relative;width:min(70vw,430px);height:min(70vw,430px);
- border-radius:43% 43% 35% 35%;
- background:radial-gradient(ellipse at 50% 40%,#a8783e,#42230f 70%,#130904);
- border:12px solid #160b06;box-shadow:0 0 90px red;
- animation:jump .16s infinite alternate
-}
+#crosshair{position:absolute;left:50%;top:50%;width:5px;height:5px;background:white;border-radius:50%}
+#info{position:absolute;bottom:15px;left:15px;font-size:13px}
+#pauseMenu{display:none;position:fixed;inset:0;z-index:25;background:#000e;align-items:center;justify-content:center;flex-direction:column}
+#scare{display:none;position:fixed;inset:0;z-index:40;background:#260000;align-items:center;justify-content:center;flex-direction:column;animation:shake .08s infinite}
+#face{width:min(70vw,430px);height:min(70vw,430px);border-radius:45%;background:radial-gradient(#a8783e,#241006);border:12px solid #160b06;box-shadow:0 0 90px red;position:relative;animation:jump .15s infinite alternate}
 .eye{position:absolute;top:34%;width:20%;height:14%;background:red;border-radius:50%;box-shadow:0 0 35px red}
-.eye.left{left:15%}.eye.right{right:15%}
+.left{left:15%}.right{right:15%}
 .mouth{position:absolute;left:20%;top:58%;width:60%;height:24%;background:#080000;border-radius:45%;border:6px solid #3b0808}
-.teeth{position:absolute;left:27%;top:59%;width:46%;height:9%;background:#ddd0a0;clip-path:polygon(0 0,100% 0,85% 100%,70% 0,55% 100%,40% 0,25% 100%,10% 0)}
-@keyframes jump{from{transform:scale(1) rotate(-2deg)}to{transform:scale(1.13) rotate(2deg)}}
-@keyframes shake{0%{transform:translate(4px,0)}25%{transform:translate(-5px,3px)}50%{transform:translate(4px,-3px)}75%{transform:translate(-4px,2px)}100%{transform:translate(0,0)}}
+@keyframes jump{to{transform:scale(1.13) rotate(2deg)}}
+@keyframes shake{0%{transform:translate(4px,0)}50%{transform:translate(-5px,3px)}100%{transform:translate(0,0)}}
 </style>
 </head>
 <body>
 
 <div id="menu" class="screen">
- <h1>TUNG TUNG TUNG SAHUR</h1>
- <h2>HORROR HOUSE</h2>
- <p>Sobrevive a la casa...</p>
- <div class="settings">
-  <label>Sensibilidad: <span id="sensitivityValue">2.0</span></label><br><br>
-  <input id="sensitivitySlider" type="range" min="0.5" max="6" step="0.1" value="2">
- </div>
- <button id="startButton">JUGAR</button>
- <p>WASD: moverse | SHIFT: correr | F: linterna | ESC: pausa</p>
- <p>HECHO POR MARTINOLAS</p>
+<h1>TUNG TUNG TUNG SAHUR</h1>
+<h2>HORROR HOUSE</h2>
+<p>Explora la casa. No dejes que te encuentre.</p>
+<div class="settings">
+<label>Sensibilidad: <span id="sensValue">2.0</span></label><br>
+<input id="sens" type="range" min=".5" max="6" step=".1" value="2">
+</div>
+<button id="start">JUGAR</button>
+<p>WASD: moverse | SHIFT: correr | F: linterna | ESC: pausa</p>
+<p>HECHO POR MARTINOLAS</p>
 </div>
 
 <div id="hud">
- <div id="crosshair"></div>
- <div id="info">WASD: moverse | SHIFT: correr | F: linterna | ESC: pausa</div>
+<div id="crosshair"></div>
+<div id="info">WASD: moverse | SHIFT: correr | F: linterna</div>
 </div>
 
 <div id="pauseMenu">
- <h1>PAUSA</h1>
- <p>La casa sigue esperándote...</p>
- <button id="resumeButton">CONTINUAR</button>
- <div class="settings">
-  <label>Sensibilidad: <span id="pauseSensValue">2.0</span></label><br><br>
-  <input id="pauseSensitivity" type="range" min="0.5" max="6" step="0.1" value="2">
-  <br><br>
-  <label>Volumen: <span id="volumeValue">50</span>%</label><br><br>
-  <input id="volumeSlider" type="range" min="0" max="100" value="50">
- </div>
- <button id="restartButton">REINICIAR PARTIDA</button>
- <button id="mainMenuButton">MENÚ PRINCIPAL</button>
+<h1>PAUSA</h1>
+<button id="resume">CONTINUAR</button>
+<div class="settings">
+<label>Sensibilidad: <span id="sensPauseValue">2.0</span></label><br>
+<input id="sensPause" type="range" min=".5" max="6" step=".1" value="2"><br><br>
+<label>Volumen: <span id="volumeValue">50</span>%</label><br>
+<input id="volume" type="range" min="0" max="100" value="50">
+</div>
+<button onclick="location.reload()">REINICIAR</button>
+<button onclick="location.reload()">MENÚ PRINCIPAL</button>
 </div>
 
 <div id="scare">
- <div id="scareFace">
-  <div class="eye left"></div><div class="eye right"></div>
-  <div class="mouth"></div><div class="teeth"></div>
- </div>
- <h1>TE HE ENCONTRADO</h1>
- <button onclick="location.reload()">VOLVER A INTENTAR</button>
+<div id="face">
+<div class="eye left"></div><div class="eye right"></div>
+<div class="mouth"></div>
+</div>
+<h1>TE HE ENCONTRADO</h1>
+<button onclick="location.reload()">VOLVER A INTENTAR</button>
 </div>
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-// ESTADO
 let playing=false,paused=false,gameOver=false;
-let mouseSensitivity=.002;
-let volume=.5;
-let flashlightOn=true;
+let yaw=0,pitch=0,sensitivity=.002;
+let volume=.5,flashlightOn=true;
 const keys={};
 
-const menu=document.getElementById("menu");
-const hud=document.getElementById("hud");
-const pauseMenu=document.getElementById("pauseMenu");
-const scare=document.getElementById("scare");
-const slider=document.getElementById("sensitivitySlider");
-const pauseSlider=document.getElementById("pauseSensitivity");
-
-function setSensitivity(v){
- mouseSensitivity=Number(v)/1000;
- document.getElementById("sensitivityValue").textContent=Number(v).toFixed(1);
- document.getElementById("pauseSensValue").textContent=Number(v).toFixed(1);
- slider.value=v;pauseSlider.value=v;
-}
-slider.oninput=()=>setSensitivity(slider.value);
-pauseSlider.oninput=()=>setSensitivity(pauseSlider.value);
-
-document.getElementById("volumeSlider").oninput=e=>{
- volume=Number(e.target.value)/100;
- document.getElementById("volumeValue").textContent=e.target.value;
- if(audioContext)ambientGain.gain.value=.035*volume;
-};
-
-// ESCENA
+const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x090806);
-scene.fog=new THREE.FogExp2(0x100d09,.033);
+scene.background=new THREE.Color(0x17130f);
+scene.fog=new THREE.FogExp2(0x17130f,.018);
 
 const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,100);
-camera.position.set(0,1.65,7);
+camera.position.set(0,1.65,8);
 
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
+renderer.toneMappingExposure=1.35;
 document.body.appendChild(renderer.domElement);
 
 // TEXTURAS
-function texture(base,lines=false){
- const c=document.createElement("canvas");
- c.width=c.height=512;
- const ctx=c.getContext("2d");
- ctx.fillStyle=base;ctx.fillRect(0,0,512,512);
- for(let i=0;i<18000;i++){
-  ctx.fillStyle=`rgba(220,190,150,${Math.random()*.12})`;
-  ctx.fillRect(Math.random()*512,Math.random()*512,Math.random()*4+1,Math.random()*4+1);
+function makeTexture(color,wood=false){
+ const c=document.createElement("canvas");c.width=c.height=512;
+ const ctx=c.getContext("2d");ctx.fillStyle=color;ctx.fillRect(0,0,512,512);
+ for(let i=0;i<12000;i++){
+  ctx.fillStyle=`rgba(220,190,150,${Math.random()*.1})`;
+  ctx.fillRect(Math.random()*512,Math.random()*512,2,2);
  }
- if(lines)for(let i=0;i<40;i++){
-  ctx.strokeStyle="rgba(0,0,0,.18)";
-  ctx.lineWidth=Math.random()*3+1;
-  ctx.beginPath();
-  let x=Math.random()*512;
-  ctx.moveTo(x,0);ctx.bezierCurveTo(x+30,150,x-30,350,x+10,512);ctx.stroke();
+ if(wood)for(let i=0;i<35;i++){
+  ctx.strokeStyle="rgba(0,0,0,.2)";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(Math.random()*512,0);
+  ctx.bezierCurveTo(200,150,300,350,Math.random()*512,512);ctx.stroke();
  }
  const t=new THREE.CanvasTexture(c);
  t.wrapS=t.wrapT=THREE.RepeatWrapping;
  t.colorSpace=THREE.SRGBColorSpace;
  return t;
 }
-const wallMat=new THREE.MeshStandardMaterial({map:texture("#51483a"),roughness:1});
-const woodMat=new THREE.MeshStandardMaterial({map:texture("#49301c",true),roughness:.9});
-const floorMat=new THREE.MeshStandardMaterial({map:texture("#302117",true),roughness:1});
-wallMat.map.repeat.set(2,2);
-woodMat.map.repeat.set(2,2);
+const wallMat=new THREE.MeshStandardMaterial({map:makeTexture("#777064"),roughness:1});
+const woodMat=new THREE.MeshStandardMaterial({map:makeTexture("#63452d",true),roughness:.9});
+const floorMat=new THREE.MeshStandardMaterial({map:makeTexture("#443020",true),roughness:1});
 floorMat.map.repeat.set(5,5);
-const darkMat=new THREE.MeshStandardMaterial({color:0x17120d});
-const glassMat=new THREE.MeshStandardMaterial({color:0x101923,roughness:.2});
+wallMat.map.repeat.set(2,2);
 
-// CONSTRUCCIÓN
 const colliders=[];
 function box(x,y,z,w,h,d,mat,collision=true){
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
@@ -184,79 +131,119 @@ function box(x,y,z,w,h,d,mat,collision=true){
  if(collision)colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});
  return m;
 }
-function wall(x,z,w,d){return box(x,1.5,z,w,3,d,wallMat);}
+
+// CASA
 box(0,-.15,0,24,.3,24,floorMat,false);
 box(0,3.15,0,24,.3,24,woodMat,false);
-wall(0,-12,24,.35);wall(0,12,24,.35);
-wall(-12,0,.35,24);wall(12,0,.35,24);
-wall(-4,0,.25,9);wall(-4,9,.25,6);
-wall(4,-5,.25,14);wall(4,10,.25,4);
-wall(0,-5,8,.25);wall(-8,5,8,.25);wall(8,5,8,.25);
 
-function furniture(x,z,w,h,d){box(x,h/2,z,w,h,d,woodMat);}
-furniture(-8,-8,2.5,1.2,1);
-furniture(8,-8,2,1.4,1);
+// PAREDES EXTERIORES
+box(0,1.5,-12,24,3,.3,wallMat);
+box(0,1.5,12,24,3,.3,wallMat);
+box(-12,1.5,0,.3,3,24,wallMat);
+box(12,1.5,0,.3,3,24,wallMat);
+
+// DIVISIONES CON PASILLOS
+box(-5,1.5,0,.2,3,10,wallMat);
+box(5,1.5,-5,.2,3,14,wallMat);
+box(0,1.5,-5,10,3,.2,wallMat);
+box(-8,1.5,5,8,3,.2,wallMat);
+box(8,1.5,5,8,3,.2,wallMat);
+
+// MUEBLES
+function furniture(x,z,w,h,d,mat=woodMat){
+ box(x,h/2,z,w,h,d,mat);
+}
+const dark=new THREE.MeshStandardMaterial({color:0x28221a});
+const sofa=new THREE.MeshStandardMaterial({color:0x47352c});
+const rug=new THREE.MeshStandardMaterial({color:0x542020});
+
+furniture(-8,-8,3,.5,1.2,sofa);
+furniture(-8,-8.5,3,1,.4,sofa);
+furniture(-8,-7, .4,1.2,.3,sofa);
+furniture(8,-8,2,1.2,1);
 furniture(8,8,2.5,.9,1.2);
 furniture(-8,8,2,1,1);
-const rugMat=new THREE.MeshStandardMaterial({color:0x351515});
-box(0,.015,7,4,.03,3,rugMat,false);
-box(7,.015,-2,3,.03,4,rugMat,false);
+furniture(0,7,2,.8,1);
+box(0,.02,7,4,.04,3,rug,false);
+
+// MESA Y SILLAS
+furniture(0,-9,2,.15,1);
+for(const x of [-.8,.8]){
+ furniture(x,-8, .15,.8,.15);
+ furniture(x,-10,.15,.8,.15);
+}
+
+// PUERTAS DECORATIVAS
+function door(x,z,rotation=0){
+ const g=new THREE.Group();
+ const slab=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.6,.12),woodMat);
+ g.add(slab);
+ const knob=new THREE.Mesh(new THREE.SphereGeometry(.07,10,10),new THREE.MeshStandardMaterial({color:0xd5a64c,metalness:.7}));
+ knob.position.set(.55,0,.1);g.add(knob);
+ g.position.set(x,1.3,z);g.rotation.y=rotation;scene.add(g);
+}
+door(-5,2,Math.PI/2);
+door(5,-2,Math.PI/2);
 
 // VENTANAS
+const glass=new THREE.MeshStandardMaterial({color:0x7895aa,emissive:0x33495b,emissiveIntensity:.7});
 function windowFrame(x,y,z,rotation=0){
  const g=new THREE.Group();
- const glass=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.1,.08),glassMat);
- g.add(glass);
- for(const xx of [-.95,.95]){
-  const bar=new THREE.Mesh(new THREE.BoxGeometry(.12,1.3,.15),woodMat);
+ const pane=new THREE.Mesh(new THREE.BoxGeometry(2,1.2,.1),glass);
+ g.add(pane);
+ for(const xx of [-1,1]){
+  const bar=new THREE.Mesh(new THREE.BoxGeometry(.12,1.4,.15),woodMat);
   bar.position.x=xx;g.add(bar);
  }
- const middle=new THREE.Mesh(new THREE.BoxGeometry(1.9,.12,.15),woodMat);
- g.add(middle);g.position.set(x,y,z);g.rotation.y=rotation;scene.add(g);
+ const cross=new THREE.Mesh(new THREE.BoxGeometry(2,.1,.15),woodMat);
+ g.add(cross);g.position.set(x,y,z);g.rotation.y=rotation;scene.add(g);
 }
-windowFrame(-11,1.7,-3,Math.PI/2);
-windowFrame(11,1.7,7,Math.PI/2);
-windowFrame(2,1.7,-11);
+windowFrame(-11.8,1.7,-3,Math.PI/2);
+windowFrame(11.8,1.7,7,Math.PI/2);
+windowFrame(2,1.7,-11.8);
 
 // ILUMINACIÓN
-scene.add(new THREE.AmbientLight(0x777080,.55));
-const moon=new THREE.DirectionalLight(0x8394ae,.45);
+scene.add(new THREE.AmbientLight(0xffe6c6,.85));
+const moon=new THREE.DirectionalLight(0xb9c9e8,.7);
 moon.position.set(-5,9,5);scene.add(moon);
 
-const flashlight=new THREE.SpotLight(0xffe6bd,65,20,Math.PI/7,.5,1);
-flashlight.position.copy(camera.position);
-flashlight.target.position.set(0,1,-1);
-camera.add(flashlight);camera.add(flashlight.target);scene.add(camera);
+const flashlight=new THREE.SpotLight(0xffe6bd,75,24,Math.PI/6,.45,1);
+camera.add(flashlight);camera.add(flashlight.target);
+flashlight.position.set(0,0,0);
+flashlight.target.position.set(0,0,-1);
+scene.add(camera);
 
-function lamp(x,z){
- const light=new THREE.PointLight(0xb36a3c,8,7);
- light.position.set(x,2.5,z);scene.add(light);
- const bulb=new THREE.Mesh(new THREE.SphereGeometry(.12,12,12),new THREE.MeshBasicMaterial({color:0xffae70}));
+function lamp(x,z,color=0xffbd80){
+ const light=new THREE.PointLight(color,13,10);
+ light.position.set(x,2.65,z);scene.add(light);
+ const bulb=new THREE.Mesh(new THREE.SphereGeometry(.13,12,12),new THREE.MeshBasicMaterial({color}));
  bulb.position.copy(light.position);scene.add(bulb);
+ const shade=new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,.15,12),woodMat);
+ shade.position.set(x,2.85,z);scene.add(shade);
 }
-lamp(-8,-8);lamp(8,8);lamp(-8,8);
+lamp(-8,-8);lamp(8,8);lamp(-8,8);lamp(8,-8);lamp(0,7);
 
 // MONSTRUO
 const monster=new THREE.Group();
-const bodyMat=new THREE.MeshStandardMaterial({color:0x684222,roughness:1});
-const blackMat=new THREE.MeshStandardMaterial({color:0x090303});
-const redMat=new THREE.MeshBasicMaterial({color:0xff0000});
-function part(geometry,material,x,y,z){
- const m=new THREE.Mesh(geometry,material);
- m.position.set(x,y,z);m.castShadow=true;monster.add(m);return m;
+const skin=new THREE.MeshStandardMaterial({color:0x80552d,roughness:1});
+const black=new THREE.MeshStandardMaterial({color:0x090303});
+const red=new THREE.MeshBasicMaterial({color:0xff0000});
+function part(geo,mat,x,y,z){
+ const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);
+ m.castShadow=true;monster.add(m);return m;
 }
-part(new THREE.CylinderGeometry(.35,.48,1.8,12),bodyMat,0,1.2,0);
-part(new THREE.SphereGeometry(.48,16,16),bodyMat,0,2.35,0);
-part(new THREE.SphereGeometry(.09,12,12),redMat,-.2,2.4,-.4);
-part(new THREE.SphereGeometry(.09,12,12),redMat,.2,2.4,-.4);
-part(new THREE.BoxGeometry(.35,.13,.08),blackMat,0,2.12,-.43);
-part(new THREE.CylinderGeometry(.09,.13,1.1,8),bodyMat,-.48,1.35,0);
-part(new THREE.CylinderGeometry(.09,.13,1.1,8),bodyMat,.48,1.35,0);
-part(new THREE.CylinderGeometry(.13,.16,.9,8),bodyMat,-.2,.35,0);
-part(new THREE.CylinderGeometry(.13,.16,.9,8),bodyMat,.2,.35,0);
+part(new THREE.CylinderGeometry(.35,.48,1.8,12),skin,0,1.2,0);
+part(new THREE.SphereGeometry(.48,16,16),skin,0,2.35,0);
+part(new THREE.SphereGeometry(.09,12,12),red,-.2,2.4,-.4);
+part(new THREE.SphereGeometry(.09,12,12),red,.2,2.4,-.4);
+part(new THREE.BoxGeometry(.35,.15,.1),black,0,2.12,-.43);
+part(new THREE.CylinderGeometry(.09,.13,1.1,8),skin,-.48,1.35,0);
+part(new THREE.CylinderGeometry(.09,.13,1.1,8),skin,.48,1.35,0);
+part(new THREE.CylinderGeometry(.13,.16,.9,8),skin,-.2,.35,0);
+part(new THREE.CylinderGeometry(.13,.16,.9,8),skin,.2,.35,0);
 monster.position.set(8,0,-8);scene.add(monster);
 
-// AUDIO
+// SONIDOS
 let audioContext=null,ambientGain=null;
 function startAudio(){
  if(audioContext){audioContext.resume();return;}
@@ -264,9 +251,29 @@ function startAudio(){
  const osc=audioContext.createOscillator();
  ambientGain=audioContext.createGain();
  osc.type="sawtooth";osc.frequency.value=42;
- ambientGain.gain.value=.035*volume;
+ ambientGain.gain.value=.025*volume;
  osc.connect(ambientGain);ambientGain.connect(audioContext.destination);
  osc.start();
+}
+
+// Golpes de madera de Tung Tung Tung Sahur
+let lastKnock=0;
+function knockSound(distance){
+ if(!audioContext)return;
+ const now=audioContext.currentTime;
+ const gain=audioContext.createGain();
+ const osc=audioContext.createOscillator();
+ const low=audioContext.createOscillator();
+ osc.type="triangle";
+ osc.frequency.setValueAtTime(115,now);
+ osc.frequency.exponentialRampToValueAtTime(48,now+.13);
+ low.type="sine";low.frequency.value=48;
+ gain.gain.setValueAtTime(.0001,now);
+ gain.gain.exponentialRampToValueAtTime(Math.max(.001,.7*(1-distance/18))*volume,now+.015);
+ gain.gain.exponentialRampToValueAtTime(.0001,now+.22);
+ osc.connect(gain);low.connect(gain);gain.connect(audioContext.destination);
+ osc.start(now);low.start(now);
+ osc.stop(now+.23);low.stop(now+.23);
 }
 function jumpscareSound(){
  if(!audioContext)return;
@@ -276,26 +283,24 @@ function jumpscareSound(){
  osc.frequency.setValueAtTime(100,audioContext.currentTime);
  osc.frequency.exponentialRampToValueAtTime(850,audioContext.currentTime+.25);
  gain.gain.setValueAtTime(.8*volume,audioContext.currentTime);
- gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+1.1);
+ gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+1);
  osc.connect(gain);gain.connect(audioContext.destination);
- osc.start();osc.stop(audioContext.currentTime+1.1);
+ osc.start();osc.stop(audioContext.currentTime+1);
 }
 
-// MOVIMIENTO
-let yaw=0,pitch=0;
+// CONTROLES
 document.addEventListener("keydown",e=>{
  keys[e.code]=true;
- if(e.code==="KeyF"&&playing&&!paused){
+ if(e.code==="KeyF"&&playing){
   flashlightOn=!flashlightOn;flashlight.visible=flashlightOn;
  }
 });
 document.addEventListener("keyup",e=>keys[e.code]=false);
 
 document.addEventListener("mousemove",e=>{
- if(!playing||paused||gameOver)return;
- if(document.pointerLockElement!==renderer.domElement)return;
- yaw-=e.movementX*mouseSensitivity;
- pitch-=e.movementY*mouseSensitivity;
+ if(!playing||document.pointerLockElement!==renderer.domElement)return;
+ yaw-=e.movementX*sensitivity;
+ pitch-=e.movementY*sensitivity;
  pitch=Math.max(-1.4,Math.min(1.4,pitch));
  camera.rotation.order="YXZ";
  camera.rotation.y=yaw;camera.rotation.x=pitch;
@@ -305,99 +310,109 @@ function blocked(x,z){
  const r=.32;
  return colliders.some(c=>x+r>c.minX&&x-r<c.maxX&&z+r>c.minZ&&z-r<c.maxZ);
 }
-function updatePlayer(delta){
- if(!playing||paused||gameOver)return;
+function updatePlayer(dt){
+ if(!playing)return;
  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
  const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
  const move=new THREE.Vector3();
  if(keys.KeyW)move.add(forward);
  if(keys.KeyS)move.sub(forward);
+ // A izquierda y D derecha
  if(keys.KeyA)move.sub(right);
  if(keys.KeyD)move.add(right);
  if(move.length()>0){
   move.normalize();
-  const speed=keys.ShiftLeft||keys.ShiftRight?5.2:3.1;
-  const nx=camera.position.x+move.x*speed*delta;
-  const nz=camera.position.z+move.z*speed*delta;
+  const speed=(keys.ShiftLeft||keys.ShiftRight)?5:3;
+  const nx=camera.position.x+move.x*speed*dt;
+  const nz=camera.position.z+move.z*speed*dt;
   if(!blocked(nx,camera.position.z))camera.position.x=nx;
   if(!blocked(camera.position.x,nz))camera.position.z=nz;
  }
  camera.position.y=1.65;
 }
 
-// MONSTRUO
-function updateMonster(delta){
- if(!playing||paused||gameOver)return;
- const target=new THREE.Vector3(camera.position.x,0,camera.position.z);
- const direction=target.clone().sub(monster.position);
- const distance=direction.length();
- if(distance<1.35){triggerScare();return;}
- direction.normalize();
- const nx=monster.position.x+direction.x*1.65*delta;
- const nz=monster.position.z+direction.z*1.65*delta;
- if(!blocked(nx,nz)){
-  monster.position.x=nx;monster.position.z=nz;
- }else if(!blocked(nx,monster.position.z)){
-  monster.position.x=nx;
- }else if(!blocked(monster.position.x,nz)){
-  monster.position.z=nz;
- }
- monster.rotation.y=Math.atan2(
-  camera.position.x-monster.position.x,
-  camera.position.z-monster.position.z
+function updateMonster(dt){
+ if(!playing)return;
+ const direction=new THREE.Vector3(
+ camera.position.x-monster.position.x,0,
+ camera.position.z-monster.position.z
  );
+ const distance=direction.length();
+ if(distance<1.4){triggerScare();return;}
+ direction.normalize();
+ const speed=distance<7?2.3:1.55;
+ const nx=monster.position.x+direction.x*speed*dt;
+ const nz=monster.position.z+direction.z*speed*dt;
+ if(!blocked(nx,monster.position.z))monster.position.x=nx;
+ if(!blocked(monster.position.x,nz))monster.position.z=nz;
+ monster.rotation.y=Math.atan2(
+ camera.position.x-monster.position.x,
+ camera.position.z-monster.position.z
+ );
+
+ // Golpes cada vez más frecuentes cuando se acerca
+ const now=performance.now();
+ const interval= Math.max(450,3200-distance*150);
+ if(distance<18&&now-lastKnock>interval){
+  knockSound(distance);
+  lastKnock=now;
+ }
 }
 
 function triggerScare(){
  if(gameOver)return;
  gameOver=true;playing=false;paused=false;
- pauseMenu.style.display="none";hud.style.display="none";
- scare.style.display="flex";
+ $("pauseMenu").style.display="none";
+ $("hud").style.display="none";
+ $("scare").style.display="flex";
  if(document.pointerLockElement)document.exitPointerLock();
  jumpscareSound();
 }
 
-// PAUSA Y RATÓN
-function clearKeys(){
- for(const key in keys)keys[key]=false;
-}
+// PAUSA
+function clearKeys(){for(const k in keys)keys[k]=false}
 function pauseGame(){
  if(!playing||gameOver)return;
  playing=false;paused=true;clearKeys();
- pauseMenu.style.display="flex";
+ $("pauseMenu").style.display="flex";
  if(document.pointerLockElement)document.exitPointerLock();
 }
 function resumeGame(){
  if(gameOver)return;
- clearKeys();
- renderer.domElement.requestPointerLock();
+ clearKeys();renderer.domElement.requestPointerLock();
 }
 document.addEventListener("pointerlockchange",()=>{
  if(gameOver)return;
  const locked=document.pointerLockElement===renderer.domElement;
  if(locked){
-  playing=true;paused=false;
-  pauseMenu.style.display="none";
+  playing=true;paused=false;$("pauseMenu").style.display="none";
  }else if(playing){
-  playing=false;paused=true;
-  pauseMenu.style.display="flex";
+  playing=false;paused=true;$("pauseMenu").style.display="flex";
  }
  clearKeys();
 });
 document.addEventListener("keydown",e=>{
- if(e.code==="Escape"&&playing&&!gameOver)pauseGame();
+ if(e.code==="Escape"&&playing)pauseGame();
 });
-document.getElementById("resumeButton").onclick=resumeGame;
-document.getElementById("restartButton").onclick=()=>location.reload();
-document.getElementById("mainMenuButton").onclick=()=>location.reload();
+$("resume").onclick=resumeGame;
 
-// INICIO
-document.getElementById("startButton").onclick=()=>{
- startAudio();
- setSensitivity(slider.value);
- menu.style.display="none";
- hud.style.display="block";
- playing=false;paused=false;
+function setSensitivity(v){
+ sensitivity=Number(v)/1000;
+ $("sensValue").textContent=Number(v).toFixed(1);
+ $("sensPauseValue").textContent=Number(v).toFixed(1);
+ $("sens").value=v;$("sensPause").value=v;
+}
+$("sens").oninput=e=>setSensitivity(e.target.value);
+$("sensPause").oninput=e=>setSensitivity(e.target.value);
+$("volume").oninput=e=>{
+ volume=Number(e.target.value)/100;
+ $("volumeValue").textContent=e.target.value;
+ if(ambientGain)ambientGain.gain.value=.025*volume;
+};
+
+$("start").onclick=()=>{
+ startAudio();setSensitivity($("sens").value);
+ $("menu").style.display="none";$("hud").style.display="block";
  renderer.domElement.requestPointerLock();
 };
 
@@ -405,10 +420,9 @@ document.getElementById("startButton").onclick=()=>{
 const clock=new THREE.Clock();
 function animate(){
  requestAnimationFrame(animate);
- const delta=Math.min(clock.getDelta(),.05);
+ const dt=Math.min(clock.getDelta(),.05);
  if(playing&&!paused&&!gameOver){
-  updatePlayer(delta);
-  updateMonster(delta);
+  updatePlayer(dt);updateMonster(dt);
  }
  renderer.render(scene,camera);
 }
