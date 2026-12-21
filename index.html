@@ -1,0 +1,827 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TUNG TUNG TUNG SAHUR - HORROR</title>
+
+<style>
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  overflow:hidden;
+  background:#000;
+  color:white;
+  font-family:Arial,sans-serif;
+}
+
+#menu {
+  position:fixed;
+  inset:0;
+  z-index:10;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  background:linear-gradient(#0009,#000e),
+  radial-gradient(#292929,#000);
+  text-align:center;
+}
+
+#menu h1 {
+  font-size:clamp(35px,6vw,75px);
+  color:#b30000;
+  text-shadow:0 0 25px red;
+  letter-spacing:4px;
+}
+
+#menu p { color:#aaa; }
+
+button {
+  background:#8b0000;
+  color:white;
+  border:1px solid #ff3333;
+  padding:16px 38px;
+  font-size:19px;
+  cursor:pointer;
+  margin-top:20px;
+}
+
+button:hover { background:#c00000; }
+
+#settings {
+  margin:20px;
+  padding:20px;
+  background:#171717dd;
+  border:1px solid #555;
+  border-radius:8px;
+}
+
+#sensitivity {
+  width:250px;
+  accent-color:red;
+  cursor:pointer;
+}
+
+#credits {
+  position:absolute;
+  bottom:25px;
+  color:#888;
+}
+
+#hud {
+  display:none;
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:5;
+}
+
+#crosshair {
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:7px;
+  height:7px;
+  background:white;
+  border-radius:50%;
+  box-shadow:0 0 8px white;
+}
+
+#info {
+  position:absolute;
+  bottom:25px;
+  left:25px;
+  font-size:14px;
+  color:#ddd;
+}
+
+#scare {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:20;
+  background:#080000;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  text-align:center;
+}
+
+#scare h1 {
+  color:red;
+  font-size:clamp(35px,8vw,100px);
+  text-shadow:0 0 30px red;
+  animation:shake .08s infinite;
+}
+
+#flash {
+  position:fixed;
+  inset:0;
+  background:white;
+  opacity:0;
+  pointer-events:none;
+  z-index:15;
+}
+
+@keyframes shake {
+  0% { transform:translate(3px,2px); }
+  50% { transform:translate(-3px,-2px); }
+  100% { transform:translate(2px,-3px); }
+}
+</style>
+</head>
+
+<body>
+
+<div id="menu">
+  <h1>TUNG TUNG TUNG SAHUR</h1>
+  <h2>THE HAUNTED HOUSE</h2>
+  <p>Something is inside the house...</p>
+  <p>WASD - Move | Mouse - Look | SHIFT - Run | F - Flashlight</p>
+
+  <div id="settings">
+    <h3>AJUSTES</h3>
+    <label for="sensitivity">
+      Sensibilidad:
+      <span id="sensValue">2.0</span>
+    </label>
+    <br><br>
+    <input
+      type="range"
+      id="sensitivity"
+      min="0.5"
+      max="6"
+      step="0.1"
+      value="2"
+    >
+    <p>0.5 = Lenta | 6.0 = Rápida</p>
+  </div>
+
+  <button id="start">ENTER THE HOUSE</button>
+  <div id="credits">HECHO POR MARTINOLAS</div>
+</div>
+
+<div id="hud">
+  <div id="crosshair"></div>
+  <div id="info">WASD: Moverse | SHIFT: Correr | F: Linterna | ESC: Pausar</div>
+</div>
+
+<div id="scare">
+  <h1>TUNG TUNG TUNG!</h1>
+  <p>HE HAS FOUND YOU...</p>
+  <button onclick="location.reload()">TRY AGAIN</button>
+</div>
+
+<script type="module">
+
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+// ==============================
+// ESCENA
+// ==============================
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x020202);
+scene.fog = new THREE.FogExp2(0x050505,0.045);
+
+const camera = new THREE.PerspectiveCamera(
+  75,window.innerWidth/window.innerHeight,0.1,100
+);
+
+camera.position.set(0,1.7,7);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias:true
+});
+
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=0.8;
+
+document.body.appendChild(renderer.domElement);
+
+// ==============================
+// TEXTURAS
+// ==============================
+
+function texture(type) {
+
+  const canvas=document.createElement('canvas');
+  canvas.width=512;
+  canvas.height=512;
+
+  const ctx=canvas.getContext('2d');
+
+  if(type==='wood') {
+    ctx.fillStyle='#604027';
+    ctx.fillRect(0,0,512,512);
+
+    for(let i=0;i<130;i++) {
+      ctx.strokeStyle=i%2?'#382116':'#98704a';
+      ctx.lineWidth=Math.random()*4+1;
+      ctx.beginPath();
+      const y=Math.random()*512;
+      ctx.moveTo(0,y);
+      ctx.bezierCurveTo(130,y+20,350,y-20,512,y+30);
+      ctx.stroke();
+    }
+  }
+
+  if(type==='wall') {
+    ctx.fillStyle='#39352f';
+    ctx.fillRect(0,0,512,512);
+
+    for(let y=0;y<512;y+=65) {
+      for(let x=0;x<512;x+=110) {
+        ctx.fillStyle='#49433a';
+        ctx.fillRect(x+2,y+2,105,60);
+        ctx.strokeStyle='#25221e';
+        ctx.strokeRect(x,y,110,65);
+      }
+    }
+  }
+
+  if(type==='floor') {
+    ctx.fillStyle='#251b15';
+    ctx.fillRect(0,0,512,512);
+
+    for(let y=0;y<512;y+=55) {
+      ctx.fillStyle=y%2?'#36271d':'#463224';
+      ctx.fillRect(0,y,512,52);
+      ctx.strokeStyle='#140e0b';
+      ctx.strokeRect(0,y,512,52);
+    }
+  }
+
+  for(let i=0;i<2500;i++) {
+    ctx.fillStyle=`rgba(0,0,0,${Math.random()*0.16})`;
+    ctx.fillRect(Math.random()*512,Math.random()*512,3,3);
+  }
+
+  const t=new THREE.CanvasTexture(canvas);
+  t.wrapS=THREE.RepeatWrapping;
+  t.wrapT=THREE.RepeatWrapping;
+  t.colorSpace=THREE.SRGBColorSpace;
+  return t;
+}
+
+const woodTex=texture('wood');
+const wallTex=texture('wall');
+const floorTex=texture('floor');
+
+// ==============================
+// ILUMINACIÓN
+// ==============================
+
+scene.add(new THREE.AmbientLight(0x30303a,0.28));
+
+const moon=new THREE.DirectionalLight(0x667799,0.35);
+moon.position.set(-5,10,5);
+moon.castShadow=true;
+scene.add(moon);
+
+const flashlight=new THREE.SpotLight(
+  0xffe6c0,90,25,Math.PI/7,0.45,1.5
+);
+
+flashlight.castShadow=true;
+scene.add(flashlight);
+scene.add(flashlight.target);
+
+const lamp=new THREE.PointLight(0xffaa44,2,7);
+lamp.position.set(-7,2.5,-5);
+scene.add(lamp);
+
+// ==============================
+// CASA
+// ==============================
+
+const colliders=[];
+
+function box(x,y,z,w,h,d,material,collision=true) {
+
+  const mesh=new THREE.Mesh(
+    new THREE.BoxGeometry(w,h,d),
+    material
+  );
+
+  mesh.position.set(x,y,z);
+  mesh.castShadow=true;
+  mesh.receiveShadow=true;
+  scene.add(mesh);
+
+  if(collision) {
+    colliders.push({
+      minX:x-w/2,
+      maxX:x+w/2,
+      minZ:z-d/2,
+      maxZ:z+d/2
+    });
+  }
+
+  return mesh;
+}
+
+const wallMat=new THREE.MeshStandardMaterial({
+  map:wallTex,roughness:1
+});
+
+const floorMat=new THREE.MeshStandardMaterial({
+  map:floorTex,roughness:0.95
+});
+
+const woodMat=new THREE.MeshStandardMaterial({
+  map:woodTex,roughness:0.9
+});
+
+box(0,-0.2,0,30,0.4,30,floorMat,false);
+box(0,5,0,30,0.4,30,wallMat,false);
+
+box(0,2.5,-15,30,5,0.5,wallMat);
+box(0,2.5,15,30,5,0.5,wallMat);
+box(-15,2.5,0,0.5,5,30,wallMat);
+box(15,2.5,0,0.5,5,30,wallMat);
+
+box(-5,2.5,-5,0.4,5,10,wallMat);
+box(5,2.5,-5,0.4,5,10,wallMat);
+box(-9,2.5,3,6,5,0.4,wallMat);
+box(9,2.5,3,6,5,0.4,wallMat);
+box(0,2.5,-10,12,5,0.4,wallMat);
+
+box(-9,1,-7,3,2,1.5,woodMat);
+box(9,0.8,-7,2,1.6,2,woodMat);
+box(-10,1,9,3,2,2,woodMat);
+box(10,1,9,2,2,2,woodMat);
+
+const furnitureMat=new THREE.MeshStandardMaterial({
+  color:0x171311,roughness:0.9
+});
+
+box(0,0.5,0,2,1,1,furnitureMat);
+
+// ==============================
+// MONSTRUO
+// ==============================
+
+const monster=new THREE.Group();
+monster.position.set(0,0,-12);
+scene.add(monster);
+
+const bodyMat=new THREE.MeshStandardMaterial({
+  map:woodTex,roughness:0.9
+});
+
+const darkMat=new THREE.MeshStandardMaterial({
+  color:0x120605
+});
+
+const redMat=new THREE.MeshStandardMaterial({
+  color:0x8c0000
+});
+
+function cylinder(parent,r1,r2,h,material,x,y,z) {
+
+  const m=new THREE.Mesh(
+    new THREE.CylinderGeometry(r1,r2,h,12),
+    material
+  );
+
+  m.position.set(x,y,z);
+  m.castShadow=true;
+  m.receiveShadow=true;
+  parent.add(m);
+  return m;
+}
+
+cylinder(monster,0.48,0.55,2.5,bodyMat,0,1.8,0);
+
+cylinder(monster,0.62,0.62,1.1,bodyMat,0,3.55,0);
+
+const face=new THREE.Group();
+face.position.set(0,3.55,-0.54);
+monster.add(face);
+
+function eye(x) {
+  const e=new THREE.Mesh(
+    new THREE.SphereGeometry(0.13,16,16),
+    new THREE.MeshBasicMaterial({color:0xff0000})
+  );
+
+  e.position.set(x,0.12,0);
+  face.add(e);
+
+  const glow=new THREE.PointLight(0xff0000,1.5,2);
+  glow.position.copy(e.position);
+  face.add(glow);
+}
+
+eye(-0.23);
+eye(0.23);
+
+const mouth=new THREE.Mesh(
+  new THREE.BoxGeometry(0.42,0.23,0.1),
+  darkMat
+);
+
+mouth.position.set(0,-0.25,0);
+face.add(mouth);
+
+const stain=new THREE.Mesh(
+  new THREE.BoxGeometry(0.55,0.07,0.04),
+  redMat
+);
+
+stain.position.set(0,-0.39,0.04);
+face.add(stain);
+
+const leftArm=cylinder(
+  monster,0.15,0.19,1.8,bodyMat,-0.72,2,0
+);
+
+leftArm.rotation.z=0.25;
+
+const rightArm=cylinder(
+  monster,0.15,0.19,1.8,bodyMat,0.72,2,0
+);
+
+rightArm.rotation.z=-0.25;
+
+cylinder(monster,0.19,0.2,1.1,bodyMat,-0.3,0.55,0);
+cylinder(monster,0.19,0.2,1.1,bodyMat,0.3,0.55,0);
+
+// ==============================
+// AUDIO
+// ==============================
+
+let audio;
+
+function initAudio() {
+
+  if(audio) return;
+
+  audio=new AudioContext();
+
+  const buffer=audio.createBuffer(
+    1,audio.sampleRate*3,audio.sampleRate
+  );
+
+  const data=buffer.getChannelData(0);
+
+  for(let i=0;i<data.length;i++) {
+    data[i]=(Math.random()*2-1)*0.12;
+  }
+
+  const noise=audio.createBufferSource();
+  noise.buffer=buffer;
+  noise.loop=true;
+
+  const filter=audio.createBiquadFilter();
+  filter.type='lowpass';
+  filter.frequency.value=180;
+
+  const volume=audio.createGain();
+  volume.gain.value=0.3;
+
+  noise.connect(filter);
+  filter.connect(volume);
+  volume.connect(audio.destination);
+  noise.start();
+
+  const bass=audio.createOscillator();
+  const bassVol=audio.createGain();
+
+  bass.type='sine';
+  bass.frequency.value=42;
+  bassVol.gain.value=0.045;
+
+  bass.connect(bassVol);
+  bassVol.connect(audio.destination);
+  bass.start();
+}
+
+function scarySound() {
+
+  if(!audio) return;
+
+  const osc=audio.createOscillator();
+  const gain=audio.createGain();
+
+  osc.type='sawtooth';
+  osc.frequency.setValueAtTime(90,audio.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(
+    800,audio.currentTime+0.5
+  );
+
+  gain.gain.setValueAtTime(0.5,audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(
+    0.001,audio.currentTime+1
+  );
+
+  osc.connect(gain);
+  gain.connect(audio.destination);
+
+  osc.start();
+  osc.stop(audio.currentTime+1);
+}
+
+function footsteps() {
+
+  if(!audio) return;
+
+  const osc=audio.createOscillator();
+  const gain=audio.createGain();
+
+  osc.frequency.value=65;
+  gain.gain.value=0.08;
+
+  osc.connect(gain);
+  gain.connect(audio.destination);
+
+  osc.start();
+  osc.stop(audio.currentTime+0.12);
+}
+
+// ==============================
+// CONTROLES Y SENSIBILIDAD
+// ==============================
+
+const keys={};
+
+let playing=false;
+let flashlightOn=true;
+let mouseSensitivity=0.002;
+
+const sensitivitySlider=
+document.getElementById('sensitivity');
+
+const sensitivityValue=
+document.getElementById('sensValue');
+
+sensitivitySlider.addEventListener('input',()=>{
+  mouseSensitivity=
+    Number(sensitivitySlider.value)/1000;
+
+  sensitivityValue.textContent=
+    Number(sensitivitySlider.value).toFixed(1);
+});
+
+document.getElementById('start').onclick=async()=>{
+
+  initAudio();
+  await audio.resume();
+
+  document.getElementById('menu').style.display='none';
+  document.getElementById('hud').style.display='block';
+
+  renderer.domElement.requestPointerLock();
+  playing=true;
+};
+
+document.addEventListener('pointerlockchange',()=>{
+  playing=document.pointerLockElement===renderer.domElement;
+});
+
+document.addEventListener('keydown',e=>{
+
+  keys[e.code]=true;
+
+  if(e.code==='KeyF') {
+    flashlightOn=!flashlightOn;
+  }
+});
+
+document.addEventListener('keyup',e=>{
+  keys[e.code]=false;
+});
+
+document.addEventListener('mousemove',e=>{
+
+  if(!playing) return;
+
+  camera.rotation.order='YXZ';
+
+  camera.rotation.y-=e.movementX*mouseSensitivity;
+  camera.rotation.x-=e.movementY*mouseSensitivity;
+
+  camera.rotation.x=Math.max(
+    -1.5,Math.min(1.5,camera.rotation.x)
+  );
+});
+
+// ==============================
+// COLISIONES
+// ==============================
+
+function blocked(x,z) {
+
+  const r=0.35;
+
+  return colliders.some(c=>
+    x+r>c.minX &&
+    x-r<c.maxX &&
+    z+r>c.minZ &&
+    z-r<c.maxZ
+  );
+}
+
+// ==============================
+// VISIBILIDAD DEL MONSTRUO
+// ==============================
+
+const raycaster=new THREE.Raycaster();
+
+function canSeeMonster() {
+
+  const origin=camera.position.clone();
+  const target=monster.position.clone();
+  target.y+=2;
+
+  const direction=target.clone().sub(origin);
+  const distance=direction.length();
+
+  raycaster.set(origin,direction.normalize());
+
+  const walls=scene.children.filter(
+    obj=>obj.isMesh && obj!==monster
+  );
+
+  const hits=raycaster.intersectObjects(walls,false);
+
+  return hits.length===0 || hits[0].distance>distance;
+}
+
+// ==============================
+// JUMPSCARE
+// ==============================
+
+let gameOver=false;
+
+function jumpscare() {
+
+  if(gameOver) return;
+
+  gameOver=true;
+  scarySound();
+
+  document.exitPointerLock();
+
+  document.getElementById('scare').style.display='flex';
+}
+
+// ==============================
+// MOVIMIENTO
+// ==============================
+
+const clock=new THREE.Clock();
+let stepTimer=0;
+
+function updatePlayer(delta) {
+
+  if(!playing || gameOver) return;
+
+  const speed=keys['ShiftLeft']?6:3.5;
+
+  const forward=new THREE.Vector3();
+  camera.getWorldDirection(forward);
+  forward.y=0;
+  forward.normalize();
+
+  const right=new THREE.Vector3();
+  right.crossVectors(forward,camera.up).normalize();
+
+  const movement=new THREE.Vector3();
+
+  if(keys['KeyW']) movement.add(forward);
+  if(keys['KeyS']) movement.sub(forward);
+  if(keys['KeyD']) movement.sub(right);
+  if(keys['KeyA']) movement.add(right);
+
+  if(movement.length()>0) {
+
+    movement.normalize().multiplyScalar(speed*delta);
+
+    const nx=camera.position.x+movement.x;
+    const nz=camera.position.z+movement.z;
+
+    if(!blocked(nx,camera.position.z))
+      camera.position.x=nx;
+
+    if(!blocked(camera.position.x,nz))
+      camera.position.z=nz;
+
+    stepTimer+=delta;
+
+    if(stepTimer>0.4) {
+      footsteps();
+      stepTimer=0;
+    }
+  }
+
+  camera.position.y=1.7;
+
+  flashlight.visible=flashlightOn;
+  flashlight.position.copy(camera.position);
+
+  const direction=new THREE.Vector3();
+  camera.getWorldDirection(direction);
+
+  flashlight.target.position.copy(
+    camera.position.clone().add(direction.multiplyScalar(10))
+  );
+}
+
+// ==============================
+// IA DEL MONSTRUO
+// ==============================
+
+let monsterSpeed=1.15;
+let monsterTimer=0;
+
+function updateMonster(delta) {
+
+  if(gameOver) return;
+
+  monsterTimer+=delta;
+
+  const player=new THREE.Vector3(
+    camera.position.x,0,camera.position.z
+  );
+
+  const enemy=new THREE.Vector3(
+    monster.position.x,0,monster.position.z
+  );
+
+  const distance=player.distanceTo(enemy);
+
+  if(distance<18 && canSeeMonster()) {
+
+    const direction=player.clone().sub(enemy).normalize();
+
+    const nextX=monster.position.x+
+      direction.x*monsterSpeed*delta;
+
+    const nextZ=monster.position.z+
+      direction.z*monsterSpeed*delta;
+
+    if(!blocked(nextX,nextZ)) {
+      monster.position.x=nextX;
+      monster.position.z=nextZ;
+    }
+
+    monster.rotation.y=Math.atan2(
+      direction.x,direction.z
+    );
+
+    monsterSpeed=distance<7?2.1:1.15;
+  }
+
+  monster.position.y=Math.sin(monsterTimer*3)*0.04;
+
+  leftArm.rotation.x=Math.sin(monsterTimer*4)*0.15;
+  rightArm.rotation.x=-Math.sin(monsterTimer*4)*0.15;
+
+  if(distance<1.6) jumpscare();
+}
+
+// ==============================
+// BUCLE PRINCIPAL
+// ==============================
+
+function animate() {
+
+  requestAnimationFrame(animate);
+
+  const delta=Math.min(clock.getDelta(),0.05);
+
+  updatePlayer(delta);
+  updateMonster(delta);
+
+  renderer.render(scene,camera);
+}
+
+animate();
+
+// ==============================
+// RESIZE
+// ==============================
+
+window.addEventListener('resize',()=>{
+
+  camera.aspect=window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(window.innerWidth,window.innerHeight);
+
+});
+
+</script>
+</body>
+</html>
