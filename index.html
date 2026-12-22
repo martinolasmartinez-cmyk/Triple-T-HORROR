@@ -22,15 +22,11 @@ input{accent-color:red;width:200px}
 #help{position:absolute;bottom:15px;left:15px;font-size:13px}
 #roomHud{position:absolute;top:15px;right:15px;background:#000c;padding:10px;border:1px solid #665044}
 #pause{display:none;position:fixed;inset:0;z-index:20;background:#000e;align-items:center;justify-content:center;flex-direction:column}
-#scare{display:none;position:fixed;inset:0;z-index:30;background:#100000;align-items:center;justify-content:center;flex-direction:column;overflow:hidden}
-#face{width:min(75vw,480px);height:min(75vw,480px);border-radius:45%;background:radial-gradient(#80502d,#160700);border:12px solid #100500;box-shadow:0 0 100px 35px red;position:relative;animation:shake .045s infinite alternate}
-.eye{position:absolute;top:30%;width:24%;height:18%;background:#050000;border-radius:50%;box-shadow:0 0 30px red}
-.eye:after{content:"";position:absolute;inset:25%;background:red;border-radius:50%;box-shadow:0 0 15px red}
-.left{left:12%}.right{right:12%}
-.mouth{position:absolute;left:13%;top:60%;width:74%;height:28%;background:#050000;border:9px solid #390000;border-radius:15% 15% 45% 45%;overflow:hidden}
-.mouth:before{content:"";position:absolute;top:0;left:0;right:0;height:35%;background:#650000}
-.mouth:after{content:"";position:absolute;bottom:0;left:0;right:0;height:30%;background:#650000}
-@keyframes shake{from{transform:rotate(-4deg) scale(1)}to{transform:rotate(4deg) scale(1.13)}}
+#scare{display:none;position:fixed;inset:0;z-index:30;background:#000;align-items:center;justify-content:center;flex-direction:column;overflow:hidden}
+#scareGif{width:min(80vw,500px);height:min(75vh,600px);object-fit:contain;animation:scareShake .06s infinite alternate;filter:drop-shadow(0 0 35px red)}
+#scare h1{color:red;text-shadow:0 0 25px red;animation:scareText .15s infinite alternate}
+@keyframes scareShake{from{transform:scale(1) rotate(-2deg)}to{transform:scale(1.12) rotate(2deg)}}
+@keyframes scareText{from{transform:scale(1)}to{transform:scale(1.12)}}
 </style>
 </head>
 <body>
@@ -68,12 +64,8 @@ Volumen: <span id="volText">50</span>%<br>
 </div>
 
 <div id="scare">
-<div id="face">
-<div class="eye left"></div>
-<div class="eye right"></div>
-<div class="mouth"></div>
-</div>
-<h1>¡TE HA ENCONTRADO!</h1>
+<img id="scareGif" src="tung-tung-tung-sahur-hush-dance.gif" alt="Tung Tung Tung Sahur">
+<h1>¡¡TUNG TUNG TUNG SAHUR!!</h1>
 <button onclick="location.reload()">VOLVER A INTENTAR</button>
 </div>
 
@@ -206,17 +198,16 @@ sign('ALMACÉN',-16,10);
 sign('GARAJE',0,10);
 sign('SÓTANO',16,10);
 
+// Dormitorios
 rug(-16,-16,7,6);
 furniture(-17,-15,4,.65,2,bedMat);
 furniture(-17,-16,4,.2,2,whiteMat);
 furniture(-21,-19,1,1.7,1);
 furniture(-11,-20,1.5,.8,1);
 furniture(-12,-12,1,.6,1);
-
 furniture(-2,-18,2,.8,1.5,whiteMat);
 furniture(3,-18,1.4,.8,1.4,whiteMat);
 furniture(0,-12,2,.8,1,whiteMat);
-
 rug(16,-16,7,6);
 furniture(17,-15,4,.65,2,bedMat);
 furniture(17,-16,4,.2,2,whiteMat);
@@ -224,6 +215,7 @@ furniture(11,-20,1,1.8,1);
 furniture(21,-12,1.5,.8,1);
 furniture(12,-12,1,.6,1);
 
+// Comedor
 rug(-16,0,8,7);
 furniture(-16,-1,4,.9,2);
 furniture(-19,-1,.7,1,.7,sofaMat);
@@ -231,6 +223,7 @@ furniture(-13,-1,.7,1,.7,sofaMat);
 furniture(-16,3,.7,1,.7,sofaMat);
 furniture(-16,-5,.7,1,.7,sofaMat);
 
+// Salón
 rug(0,0,9,7);
 furniture(-3,1,4,.65,1.4,sofaMat);
 furniture(-3,.5,4,.8,.4,sofaMat);
@@ -239,6 +232,7 @@ furniture(0,-3,2,.5,1.2);
 furniture(0,4,3,1.4,.25,darkMat);
 box(0,1.6,3.8,3,1,.08,metalMat,false);
 
+// Cocina
 rug(16,0,7,5);
 furniture(16,-3,6,1,.9,darkMat);
 furniture(20,-5,1.5,1.8,1.5,whiteMat);
@@ -246,22 +240,25 @@ furniture(12,-5,1,.9,1);
 furniture(16,3,3,.8,1);
 furniture(12,2,1,.9,1);
 
+// Almacén
 furniture(-20,12,1,2.3,1);
 furniture(-20,16,1,2.3,1);
 furniture(-12,12,2,1.2,1.5,darkMat);
 furniture(-13,19,1.5,1,1.5);
 furniture(-18,20,1,1,1);
 
+// Garaje
 furniture(-3,16,4,1.2,2,metalMat);
 furniture(3,19,2,1.5,1.5);
 furniture(-4,21,1,1,1);
 
+// Sótano
 furniture(16,13,3,.9,1.5);
 furniture(20,18,1,2,1);
 furniture(12,19,2,.9,1);
 furniture(20,12,1,1.5,1);
 
-// Luces ambientales muy oscuras
+// Iluminación
 scene.add(new THREE.AmbientLight(0x050307,.035));
 const moon=new THREE.DirectionalLight(0x536080,.08);
 moon.position.set(-5,12,8);
@@ -324,7 +321,7 @@ function openExit(){
  if(i>=0)colliders.splice(i,1);
 }
 
-// Monstruo
+// MONSTRUO: TUNG TUNG TUNG SAHUR
 const monster=new THREE.Group();
 const monsterWood=new THREE.MeshStandardMaterial({
  map:makeTexture('#986338',true),roughness:.95
@@ -335,6 +332,9 @@ const bloodMat=new THREE.MeshStandardMaterial({
  color:0x570000,roughness:.25,emissive:0x260000
 });
 const teethMat=new THREE.MeshStandardMaterial({color:0xd9c69a});
+const eyeWhite=new THREE.MeshStandardMaterial({
+ color:0xf2e9dc,roughness:.3
+});
 
 function mpart(geo,mat,x,y,z){
  const m=new THREE.Mesh(geo,mat);
@@ -343,39 +343,100 @@ function mpart(geo,mat,x,y,z){
  monster.add(m);
  return m;
 }
+
+// Cuerpo y cabeza
 mpart(new THREE.BoxGeometry(.75,1.5,.42),monsterWood,0,1.25,0);
 mpart(new THREE.CylinderGeometry(.42,.42,.7,10),monsterWood,0,2.3,0);
-mpart(new THREE.SphereGeometry(.075,12,12),monsterRed,-.17,2.35,-.34);
-mpart(new THREE.SphereGeometry(.075,12,12),monsterRed,.17,2.35,-.34);
-mpart(new THREE.BoxGeometry(.48,.29,.09),bloodMat,0,2.08,-.37);
-mpart(new THREE.BoxGeometry(.34,.18,.035),monsterDark,0,2.08,-.43);
-for(let i=0;i<5;i++){
- const tooth=mpart(new THREE.ConeGeometry(.045,.13,4),teethMat,-.14+i*.07,2.19,-.46);
- tooth.rotation.x=Math.PI;
+
+// OJOS ENSANGRENTADOS
+for(const x of [-.18,.18]){
+ // Mancha de sangre alrededor
+ const stain=mpart(
+  new THREE.SphereGeometry(.14,12,10),
+  bloodMat,x,2.35,-.32
+ );
+ stain.scale.set(1.35,1.15,.35);
+
+ // Ojo blanco
+ const eye=mpart(
+  new THREE.SphereGeometry(.105,16,12),
+  eyeWhite,x,2.35,-.40
+ );
+ eye.scale.set(1.15,1,.65);
+
+ // Pupila roja
+ mpart(
+  new THREE.SphereGeometry(.052,12,12),
+  monsterRed,x,2.35,-.475
+ );
+
+ // Brillo
+ mpart(
+  new THREE.SphereGeometry(.018,8,8),
+  teethMat,x-.015,2.38,-.51
+ );
 }
-for(let i=0;i<4;i++){
- mpart(new THREE.ConeGeometry(.04,.11,4),teethMat,-.11+i*.075,1.99,-.46);
-}
-for(let i=0;i<5;i++){
- const drop=mpart(new THREE.SphereGeometry(.035+Math.random()*.025,8,8),bloodMat,-.2+Math.random()*.4,1.88-Math.random()*.18,-.43);
+
+// Pequeñas gotas alrededor de los ojos
+for(let i=0;i<12;i++){
+ const x=(Math.random()-.5)*.65;
+ const y=2.23+Math.random()*.3;
+ const drop=mpart(
+  new THREE.SphereGeometry(.025+Math.random()*.035,8,8),
+  bloodMat,x,y,-.43
+ );
  drop.scale.y=1.8;
 }
+
+// BOCA ENSANGRENTADA
+mpart(
+ new THREE.BoxGeometry(.48,.32,.1),
+ bloodMat,0,2.08,-.38
+);
+mpart(
+ new THREE.BoxGeometry(.34,.20,.04),
+ monsterDark,0,2.08,-.44
+);
+
+// Dientes superiores
+for(let i=0;i<5;i++){
+ const tooth=mpart(
+  new THREE.ConeGeometry(.045,.14,5),
+  teethMat,-.14+i*.07,2.19,-.48
+ );
+ tooth.rotation.x=Math.PI;
+}
+
+// Dientes inferiores
+for(let i=0;i<4;i++){
+ mpart(
+  new THREE.ConeGeometry(.04,.12,5),
+  teethMat,-.11+i*.075,1.99,-.48
+ );
+}
+
+// Sangre debajo de la boca
+for(let i=0;i<7;i++){
+ const drop=mpart(
+  new THREE.SphereGeometry(.035+Math.random()*.025,8,8),
+  bloodMat,-.22+Math.random()*.44,1.88-Math.random()*.2,-.45
+ );
+ drop.scale.y=2.2;
+}
+
+// Brazos y piernas
 const armL=mpart(new THREE.BoxGeometry(.2,1,.2),monsterWood,-.52,1.3,0);
 const armR=mpart(new THREE.BoxGeometry(.2,1,.2),monsterWood,.52,1.3,0);
 const legL=mpart(new THREE.BoxGeometry(.23,.85,.25),monsterWood,-.22,.35,0);
 const legR=mpart(new THREE.BoxGeometry(.23,.85,.25),monsterWood,.22,.35,0);
 mpart(new THREE.CylinderGeometry(.09,.13,1.5,8),monsterWood,.85,1.35,-.05).rotation.z=-.4;
+
 monster.position.set(16,0,17);
 scene.add(monster);
 
-// LINTERNAAAA: sigue el frente exacto de la cámara
+// LINTERNAAAA FRONTAL
 const flashlight=new THREE.SpotLight(
-  0xffe6bd,
-  125,
-  22,
-  Math.PI/9,
-  0.6,
-  1.5
+  0xffe6bd,125,22,Math.PI/9,.6,1.5
 );
 flashlight.position.set(0,0,0);
 flashlight.target.position.set(0,0,-1);
@@ -472,6 +533,7 @@ const STEP=.6,MIN=-23.1,MAX=23.1;
 let route=[],routeIndex=0,lastPath=0,lastKnock=0,walkTime=0;
 function gridCoord(v){return Math.round((v-MIN)/STEP);}
 function worldCoord(v){return MIN+v*STEP;}
+
 function findRoute(){
  const sx=gridCoord(monster.position.x),sz=gridCoord(monster.position.z);
  const tx=gridCoord(camera.position.x),tz=gridCoord(camera.position.z);
@@ -507,6 +569,7 @@ function findRoute(){
  result.reverse();
  return result;
 }
+
 function updateMonster(dt){
  if(!playing)return;
  const dx=camera.position.x-monster.position.x;
@@ -545,7 +608,7 @@ function updateMonster(dt){
  }
 }
 
-// Interacción
+// Llaves e interacción
 let messageTimer;
 function message(t){
  const el=document.getElementById('message');
@@ -589,48 +652,54 @@ function updateRoom(){
  document.getElementById('roomName').textContent=name;
 }
 
-// Jumpscare
+// JUMPSCARE CON TU GIF
 function triggerScare(){
  if(gameOver)return;
  gameOver=true;
  playing=false;
+
  document.getElementById('hud').style.display='none';
  document.getElementById('pause').style.display='none';
+
  const scare=document.getElementById('scare');
- const face=document.getElementById('face');
+ const gif=document.getElementById('scareGif');
+
+ gif.src='tung-tung-tung-sahur-hush-dance.gif?reload='+Date.now();
  scare.style.display='flex';
- scare.style.background='#650000';
- face.style.filter='contrast(1.7) brightness(.8)';
- face.style.transform='scale(1.5)';
- setTimeout(()=>face.style.transform='scale(1.9) rotate(-5deg)',150);
- setTimeout(()=>face.style.transform='scale(1.15) rotate(5deg)',300);
- setTimeout(()=>face.style.transform='scale(1.8)',450);
+
  if(document.pointerLockElement)document.exitPointerLock();
+
  if(audio){
   const now=audio.currentTime;
   const master=audio.createGain();
   master.gain.value=volume*.8;
   master.connect(audio.destination);
+
   const scream=audio.createOscillator();
   const screamGain=audio.createGain();
   const distortion=audio.createWaveShaper();
   const curve=new Float32Array(44100);
+
   for(let i=0;i<44100;i++){
    const x=i*2/44100-1;
    curve[i]=Math.tanh(x*8);
   }
+
   distortion.curve=curve;
   scream.type='sawtooth';
   scream.frequency.setValueAtTime(950,now);
   scream.frequency.exponentialRampToValueAtTime(130,now+1.1);
+
   screamGain.gain.setValueAtTime(.001,now);
-  screamGain.gain.exponentialRampToValueAtTime(.9,now+.04);
+  screamGain.gain.exponentialRampToValueAtTime(.8,now+.04);
   screamGain.gain.exponentialRampToValueAtTime(.001,now+1.5);
+
   scream.connect(distortion);
   distortion.connect(screamGain);
   screamGain.connect(master);
   scream.start(now);
   scream.stop(now+1.6);
+
   const bass=audio.createOscillator();
   const bassGain=audio.createGain();
   bass.type='sine';
@@ -643,9 +712,6 @@ function triggerScare(){
   bass.start(now);
   bass.stop(now+1.1);
  }
- setTimeout(()=>scare.style.background='#100000',100);
- setTimeout(()=>scare.style.background='#650000',200);
- setTimeout(()=>scare.style.background='#100000',300);
 }
 
 // Animación puerta
@@ -663,7 +729,9 @@ function animateDoor(dt){
 // Pausa
 function pauseGame(){
  if(!playing||gameOver)return;
- playing=false;paused=true;clearKeys();
+ playing=false;
+ paused=true;
+ clearKeys();
  document.getElementById('pause').style.display='flex';
  if(document.pointerLockElement)document.exitPointerLock();
 }
@@ -673,10 +741,12 @@ function resumeGame(){
 document.addEventListener('pointerlockchange',()=>{
  if(gameOver)return;
  if(document.pointerLockElement===renderer.domElement){
-  playing=true;paused=false;
+  playing=true;
+  paused=false;
   document.getElementById('pause').style.display='none';
  }else if(playing){
-  playing=false;paused=true;
+  playing=false;
+  paused=true;
   document.getElementById('pause').style.display='flex';
  }
  clearKeys();
@@ -686,7 +756,7 @@ document.addEventListener('keydown',e=>{
 });
 document.getElementById('resume').onclick=resumeGame;
 
-// Sensibilidad guardada
+// Sensibilidad persistente
 function loadSensitivity(){
  const saved=localStorage.getItem('tung_sensitivity');
  if(saved===null)return 2;
@@ -704,6 +774,7 @@ function setSensitivity(v){
  document.getElementById('sens2').value=value;
 }
 setSensitivity(loadSensitivity());
+
 document.getElementById('sens').oninput=e=>setSensitivity(e.target.value);
 document.getElementById('sens2').oninput=e=>setSensitivity(e.target.value);
 
@@ -724,15 +795,18 @@ document.getElementById('start').onclick=()=>{
 // Bucle principal
 const clock=new THREE.Clock();
 let flickerTimer=0;
+
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.05);
+
  if(playing&&!paused&&!gameOver){
   updatePlayer(dt);
   updateMonster(dt);
   updateKeys(dt);
   updateRoom();
   animateDoor(dt);
+
   flickerTimer+=dt;
   if(flickerTimer>.15){
    updateFlicker();
